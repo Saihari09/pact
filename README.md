@@ -190,6 +190,15 @@ exactly what you see, look for the closest match.
 - **Progress.** Each person has a streak, a count for today and the last
   seven days, and a four-week grid. Each day in the grid has a bar that fills
   as that day's plan gets done.
+- **Two accounts, one person.** Someone who joined twice (once with just a
+  name, once with Google) can bring the old account's tasks into the one they
+  keep: sign in with the account to keep, open Your profile → People → "Have
+  two accounts in this circle?", pick the other account and press the button.
+  Every day's tasks are copied over with their times, lengths and done marks;
+  tasks already there are skipped, so it is safe to run twice. An empty
+  profile also takes the other account's goal and preferences. The old
+  account keeps its copy until it leaves or the circle's starter removes it
+  under People. Comments stay with the old account's tasks.
 - **Theme.** The sun/moon button switches between light and dark. Without a
   choice, the site follows the device setting.
 

@@ -416,6 +416,9 @@ body.dragging-cal,body.dragging-cal *{cursor:grabbing!important;-webkit-user-sel
 .game .gt small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .game .ic{flex:none;color:var(--muted)}
 .game-item .by{font-size:13px;color:var(--muted);padding:0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.merge{margin:4px 0 10px}
+.merge summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.merge .field{max-width:320px}
 .game-add{margin:6px 0 10px}
 .game-add summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
 .game-add form{margin-top:8px;max-width:460px}
@@ -791,6 +794,14 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
             <hr>
             <h2>People</h2>
             <ul id="roster"></ul>
+            <details class="merge" id="mergeBox" hidden>
+              <summary>Have two accounts in this circle?</summary>
+              <p class="muted">If you joined twice (say, once with just a name and once with Google), you can bring the other account's tasks into this one. Sign in with the account you want to keep, pick the other one here, and press the button. The tasks are copied into your plan, day by day. The other account keeps its copy until it leaves the circle or is removed.</p>
+              <div class="field"><label for="mergeFrom">My other account</label>
+              <select id="mergeFrom"></select></div>
+              <div class="row"><button class="btn small" id="mergeBtn" type="button">Copy its tasks into my plan</button></div>
+              <p class="muted" id="mergeStatus" aria-live="polite"></p>
+            </details>
             <div class="row">
               <button class="btn small" id="leaveBtn" type="button">Leave this circle</button>
               <button class="btn small" type="button" data-signout>Sign out</button>
@@ -1870,6 +1881,58 @@ function renderRoster(){
     }},"Remove"):null;
     return h("li",null,avatar(uid,32),h("span",null,realName(uid)+(uid===me.uid?" (you)":"")+(group&&group.createdBy===uid?" · started the circle":"")),btn);
   }));
+  renderMerge();
+}
+// The list of accounts to bring tasks over from (everyone else in the circle); kept in step with the people list.
+function renderMerge(){
+  const others=joinOrder().filter(u=>u!==me.uid),selEl=$("mergeFrom"),had=selEl.value;
+  $("mergeBox").hidden=!others.length;
+  put(selEl,...others.map(u=>h("option",{value:u},realName(u))));
+  if(others.includes(had))selEl.value=had;
+}
+/* Bring another account's tasks into mine. It reads every day that account has planned (any member may read a
+   circle's plans) and adds its tasks to my own days; my days are the only thing it writes. Running it twice adds
+   nothing new: a task is skipped when I already have it, by id or by the same words and time on that day. */
+async function mergeFrom(src){
+  const st=$("mergeStatus"),btn=$("mergeBtn");
+  if(!members[src]||src===me.uid)return;
+  btn.disabled=true;st.textContent="Reading "+realName(src)+"'s tasks…";
+  try{
+    const theirs=await getDocs(query(col("days"),where("uid","==",src)));
+    const mineNow=await getDocs(query(col("days"),where("uid","==",me.uid)));
+    const have={};mineNow.forEach(d=>{have[d.id]=cleanDay(d.data(),d.id);});
+    let added=0,skipped=0,full=0,daysTouched=0,batch=writeBatch(db),ops=0;
+    for(const d of theirs.docs){
+      if(!/^.+_\d{4}-\d\d-\d\d$/.test(d.id))continue;
+      const from=cleanDay(d.data(),d.id),day=from.day,key=me.uid+"_"+day;
+      const to=have[key]||cleanDay({},key);let changed=false;
+      for(const t of from.tasks){
+        if(to.tasks.some(x=>x.id===t.id||(x.text===t.text&&x.time===t.time))){skipped++;continue;}
+        if(to.tasks.length>=40){full++;continue;}
+        // A task still marked "in progress" on a past day, or a second one today, comes over as "to do".
+        const status=t.status==="doing"&&(day!==today||to.tasks.some(x=>x.status==="doing"))?"todo":t.status;
+        to.tasks.push({id:t.id,text:t.text,time:t.time,mins:t.mins,status:status,startedAt:t.startedAt,doneAt:t.doneAt,by:t.by,pomos:t.pomos});
+        added++;changed=true;
+      }
+      if(!changed)continue;
+      to.tasks=ordered(to.tasks);to.updatedAt=Date.now();
+      batch.set(ref("days",key),JSON.parse(JSON.stringify({uid:me.uid,day:day,tasks:to.tasks,focus:to.focus,updatedAt:to.updatedAt})));
+      daysTouched++;ops++;
+      if(ops>=400){await batch.commit();batch=writeBatch(db);ops=0;}
+    }
+    if(ops)await batch.commit();
+    // An empty profile takes the other account's goal, focus areas and nudge preference too.
+    const m=members[me.uid]||{},o=members[src],patch={};
+    if(!m.goal&&o.goal)patch.goal=o.goal;
+    if(!(m.areas||[]).length&&(o.areas||[]).length)patch.areas=o.areas;
+    if(!m.style&&o.style)patch.style=o.style;
+    if(!m.meet&&o.meet)patch.meet=o.meet;
+    if(Object.keys(patch).length)await updateDoc(ref("members",me.uid),patch);
+    st.textContent=added
+      ?"Copied "+added+(added===1?" task":" tasks")+" from "+realName(src)+" across "+daysTouched+(daysTouched===1?" day":" days")+"."+(skipped?" "+skipped+" you already had.":"")+(full?" "+full+" did not fit (a day holds 40).":"")+" The other account can now leave the circle, or whoever started the circle can remove it under People."
+      :"Nothing new to copy: you already have all of "+realName(src)+"'s tasks."+(full?" "+full+" did not fit (a day holds 40).":"");
+  }catch(e){st.textContent="That didn't work. Check your connection and try again.";}
+  btn.disabled=false;btn.textContent="Copy its tasks into my plan";
 }
 function renderProfileForm(){
   const m=members[me.uid];if(!m)return;
@@ -2738,6 +2801,12 @@ function wire(){
   $("tabPlan").addEventListener("click",()=>{mode="plan";render();});
   $("tabCal").addEventListener("click",()=>{mode="calendar";render();});
   $("tabGames").addEventListener("click",()=>{mode="games";render();});
+  let mergeArmed="";
+  $("mergeBtn").addEventListener("click",e=>{
+    const src=$("mergeFrom").value;if(!src)return;
+    if(mergeArmed!==src){mergeArmed=src;e.target.textContent="Tap again to copy "+realName(src)+"'s tasks";setTimeout(()=>{if(mergeArmed===src){mergeArmed="";e.target.textContent="Copy its tasks into my plan";}},6000);return;}
+    mergeArmed="";mergeFrom(src);
+  });
   $("gameForm").addEventListener("submit",e=>{e.preventDefault();addGame();});
   const calStep=n=>()=>{
     calAdd=null;
