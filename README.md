@@ -65,6 +65,14 @@ exactly what you see, look for the closest match.
   for you" with Accept and Decline; only an accepted one goes into their
   plan, tagged with who it came from. You see Waiting, Accepted or Declined
   under their list and can withdraw a suggestion.
+- **Checklists.** A task can carry a list of things to tick off, such as a
+  grocery list under "Groceries". Add one from the task's More menu; commas
+  between things add several at once ("milk, eggs, bread"), up to 30. A
+  small "2/5" button next to the task's time opens and closes the list.
+  Buddies can open your list and see what is ticked, but only you can change
+  it. Ticking everything does not finish the task by itself. The list moves
+  with the task to another day, and comes along unticked when a buddy joins
+  the task.
 - **Doing a task together.** Two ways in: on your own task, More → "Do it
   together" invites a buddy, who joins by accepting; on a buddy's plan, Join
   on one of their tasks adds it to your plan for the same day and time.

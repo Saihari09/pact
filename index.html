@@ -242,6 +242,19 @@ input[type=text]:focus,input[type=number]:focus,input[type=time]:focus,input[typ
 .now-min span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .picknav{display:inline-flex;align-items:center;gap:6px;font:800 14px/1 var(--body);font-variant-numeric:tabular-nums}
 .now .btn.tbtn.icon{padding:0;width:44px}
+/* checklist under a task */
+.subtoggle{border:2px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:999px;padding:4px 8px 4px 10px;min-height:32px;cursor:pointer;font:800 13px/1 var(--body);font-variant-numeric:tabular-nums;position:relative}
+.subtoggle::after{content:"";position:absolute;inset:-8px -4px}   /* a bigger target than it looks */
+.subs{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--line);padding-top:10px;margin-top:6px}
+.subs ul{display:flex;flex-direction:column;gap:2px}
+.subs li{display:flex;align-items:center;gap:10px;min-height:44px}
+.subs .stext{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.subs li.done .stext{text-decoration:line-through;color:var(--muted)}
+.subcheck{width:30px;height:30px;border-radius:9px;border:3px solid var(--control);background:transparent;color:transparent;display:grid;place-items:center;padding:0;cursor:pointer;flex:none;position:relative}
+button.subcheck::after{content:"";position:absolute;inset:-9px}
+.subs li.done .subcheck{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.subcheck .ic{stroke-width:3}
+span.subcheck{cursor:default;border-color:var(--line)}
 /* tasks done together */
 .mates{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;font-weight:700}
 .mates .lead,.acts .lead{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:14px;font-weight:700}
@@ -943,6 +956,7 @@ const ICONS={
   check:"M5 12.5l4.5 4.5L19 7.5",
   plus:"M12 5v14M5 12h14",
   x:"M6 6l12 12M18 6L6 18",
+  list:"M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01",
   flame:"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z",
   bell:"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0",
   heart:"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z",
@@ -1030,6 +1044,7 @@ let edit=null;               // {id, day} of the task being edited
 const openThreads=new Set(); // "ownerUid|taskId" of comment threads that are open
 const drafts={};             // text typed into edit and comment boxes, kept across re-renders
 let lastCommentSeen=Date.now();
+const openSubs=new Set();   // checklists that are unfolded, as "uid|taskId"
 let shareFor="",startWho="",togetherSince=Date.now();   // task whose "together" picker is open; who started a shared task; alerts only for starts after this
 let props=[],lastPropSeen=Date.now();   // tasks suggested from one member to another, waiting or answered
 const nudgedTasks=new Set();           // buddy tasks I have nudged about in this visit
@@ -1142,6 +1157,9 @@ function cleanDay(raw,id){
     startedAt:Number(t.startedAt)||0,doneAt:Number(t.doneAt)||0,
     by:String(t.by||"").slice(0,40),   // uid of the buddy who suggested it, if any
     sid:String(t.sid||"").slice(0,24), // set when this is my copy of a task done together with others
+    // a checklist under the task: things to tick off one by one
+    subs:Array.isArray(t.subs)?t.subs.filter(x=>x&&typeof x==="object").slice(0,30).map(x=>({id:String(x.id||"").slice(0,12)||Math.random().toString(36).slice(2,10),
+      text:String(x.text||"").replace(/\s+/g," ").trim().slice(0,80),done:!!x.done})).filter(x=>x.text):[],
     pomos:Math.min(99,Math.max(0,Math.round(Number(t.pomos)||0)))
   })):[];
   // focus = the running focus timer: which task, focus or break, its length, when it ends (0 while paused)
@@ -1294,6 +1312,24 @@ function renderSent(){
         onclick:async()=>{try{await deleteDoc(ref("nudges",p.id));}catch(e){note("Couldn't remove that. Try again.");}}},ic("trash",16)))));
   box.hidden=false;
 }
+/* A checklist under a task (a grocery list under "Groceries"). Typing several things with commas between
+   them adds them all at once. */
+function addSubs(day,id,raw){
+  const t=myDay(day).tasks.find(x=>x.id===id);if(!t)return;
+  const parts=String(raw||"").split(/[,;\n]+/).map(x=>x.replace(/\s+/g," ").trim().slice(0,80)).filter(Boolean);
+  if(!parts.length)return;
+  t.subs=t.subs||[];let left=parts.length;
+  for(const p of parts){if(t.subs.length>=30)break;t.subs.push({id:Math.random().toString(36).slice(2,10),text:p,done:false});left--;}
+  if(left)toast("A list holds up to 30 things; "+left+(left===1?" was":" were")+" left out.",5000);
+  saveDay(day);
+}
+function toggleSub(day,id,subId){
+  const t=myDay(day).tasks.find(x=>x.id===id),x=t&&(t.subs||[]).find(y=>y.id===subId);if(!x)return;
+  x.done=!x.done;
+  if(x.done&&t.subs.every(y=>y.done)&&t.status!=="done")toast("Everything on the list is ticked.");
+  saveDay(day);
+}
+function removeSub(day,id,subId){const t=myDay(day).tasks.find(x=>x.id===id);if(!t)return;t.subs=(t.subs||[]).filter(y=>y.id!==subId);saveDay(day);}
 /* Doing a task together. Everyone keeps their own copy in their own plan (nobody can write in someone else's);
    the copies are tied by a shared id: the first task's own id. Whoever has a copy shows up on everyone's card. */
 const sidOf=t=>t.sid||t.id;
@@ -1317,7 +1353,8 @@ function joinTask(t){
   const key=dayDiff(sel)<0?today:sel,d=myDay(key),owner=view;
   if(d.tasks.some(x=>x.sid===sidOf(t))){toast("That task is already in your plan.");return;}
   if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return;}
-  const n={id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:"",sid:sidOf(t),pomos:0};
+  const n={id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:"",sid:sidOf(t),
+    subs:(t.subs||[]).map(x=>({id:Math.random().toString(36).slice(2,10),text:x.text,done:false})),pomos:0};   // the list comes along, unticked
   d.tasks.push(n);placeTimed(d,n);saveDay(key);
   toast("Added to your plan for "+dayWords(key)+". You and "+realName(owner)+" are doing it together.",5000);
 }
@@ -1358,7 +1395,7 @@ function moveTasks(from,to,ids){
   if(b.tasks.length+moving.length>30){note(dayName(to,true)+" is full. Remove something there first.");return;}
   a.tasks=a.tasks.filter(t=>!ids.includes(t.id));
   if(a.focus&&ids.includes(a.focus.id))a.focus=null;
-  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",sid:t.sid||"",pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
+  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",sid:t.sid||"",subs:(t.subs||[]).map(x=>({id:x.id,text:x.text,done:x.done})),pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
   saveDay(from);saveDay(to);
 }
 // Reordering inside one day: put task `id` just before or after task `targetId`.
@@ -1619,7 +1656,7 @@ function planDragStart(ev,li,t){
   if(ev.button)return;
   const onHandle=!!ev.target.closest(".handle");
   if(ev.pointerType!=="mouse"&&!onHandle)return;
-  if(!onHandle&&ev.target.closest("button,a,input,select,textarea,label,form,.thread,.acts"))return;
+  if(!onHandle&&ev.target.closest("button,a,input,select,textarea,label,form,.thread,.acts,.subs"))return;
   const x0=ev.clientX,y0=ev.clientY;let live=false,tag=null,target=null;
   const clear=()=>{$("list").querySelectorAll(".drop-before,.drop-after").forEach(x=>x.classList.remove("drop-before","drop-after"));
     $("days").querySelectorAll(".dchip.drop").forEach(x=>x.classList.remove("drop"));};
@@ -1672,6 +1709,26 @@ function renderList(){
       t.mins?h("span",{class:"tag"},t.mins+" min"):null,
       t.pomos?h("span",{class:"tag"},ic("timer",15),t.pomos+(t.pomos===1?" focus block":" focus blocks")):null,
       t.by&&members[t.by]?h("span",{class:"tag"},ic("users",15),"from "+nm(t.by).replace(/^You$/,"you")):null);
+    // The checklist: a fold-out under the card, opened from the "2/5" button beside the time.
+    const sk=view+"|"+t.id,subs=t.subs||[],subOpen=openSubs.has(sk),subDone=subs.filter(x=>x.done).length;
+    if(subs.length)meta.append(h("button",{class:"tag subtoggle",type:"button","data-subt":t.id,"aria-expanded":subOpen?"true":"false",
+      "aria-label":"Checklist, "+subDone+" of "+subs.length+" ticked. "+(subOpen?"Close":"Open")+" it.",
+      onclick:()=>{if(subOpen)openSubs.delete(sk);else openSubs.add(sk);renderList();refocus("subt",t.id);}},ic("list",15),subDone+"/"+subs.length,ic(subOpen?"down":"right",14)));
+    let subBox=null;
+    if(subOpen){
+      const ak="s:"+sk,inp=h("input",{type:"text",id:"sub-"+t.id,"data-key":ak,maxlength:"300",placeholder:subs.length?"Add another":"Milk, eggs, bread",oninput:e=>{drafts[ak]=e.target.value;}});
+      inp.value=drafts[ak]||"";
+      subBox=h("div",{class:"subs"},
+        subs.length?h("ul",{"aria-label":"Checklist for "+t.text},...subs.map(x=>h("li",{class:x.done?"done":""},
+          own?h("button",{class:"subcheck",type:"button",role:"checkbox","aria-checked":x.done?"true":"false","aria-label":x.text,"data-sub":x.id,
+            onclick:()=>{toggleSub(sel,t.id,x.id);refocus("sub",x.id);}},ic("check",16)):h("span",{class:"subcheck","aria-hidden":"true"},ic("check",16)),
+          h("span",{class:"stext"},x.text,own?null:h("span",{class:"sr"},x.done?" (ticked)":" (not ticked)")),
+          own?h("button",{class:"act icon danger",type:"button","aria-label":"Remove from the list: "+x.text,onclick:()=>removeSub(sel,t.id,x.id)},ic("x",14)):null))):null,
+        own?h("form",{class:"cform",autocomplete:"off",onsubmit:e=>{e.preventDefault();const v=drafts[ak]||inp.value;drafts[ak]="";addSubs(sel,t.id,v);}},
+          h("label",{class:"sr",for:"sub-"+t.id},"Add to the checklist for "+t.text),inp,
+          h("button",{class:"btn small primary",type:"submit"},"Add")):null,
+        own&&!subs.length?h("p",{class:"hint"},"Put commas between things to add several at once."):null);
+    }
     // Who else has this task (done together), and whom I have invited to it.
     const mates=matesOf(view,t),asked=own?props.filter(p=>p.from===me.uid&&p.sid===sidOf(t)&&!p.reply&&members[p.to]&&!mates.some(m=>m.uid===p.to)):[];
     const withRow=mates.length||asked.length?h("div",{class:"mates"},h("span",{class:"lead"},ic("users",15),"Together with"),
@@ -1715,6 +1772,8 @@ function renderList(){
     const picker=own&&shareFor===t.id&&more?h("div",{class:"acts extra"},h("span",{class:"lead"},pickable.length?"Invite:":"Everyone is already on it or invited."),
       ...pickable.map(u=>h("button",{class:"act",type:"button","aria-label":"Invite "+realName(u)+" to do this together",onclick:()=>{inviteTogether(t,u);}},avatar(u,22),realName(u)))):null;
     const extra=more?h("div",{class:"acts extra"},
+      own&&h("button",{class:"act",type:"button","aria-label":(subs.length?"Open the checklist for: ":"Add a checklist to: ")+t.text,
+        onclick:()=>{openSubs.add(sk);openMore.delete(t.id);renderList();const i=$("sub-"+t.id);if(i)i.focus();}},ic("list",16),subs.length?"Checklist":"Add a checklist"),
       own&&!done&&dayDiff(sel)>=0&&joinOrder().length>1&&h("button",{class:"act",type:"button","data-share":t.id,"aria-expanded":shareFor===t.id?"true":"false",
         onclick:()=>{shareFor=shareFor===t.id?"":t.id;renderList();refocus("share",t.id);}},ic("users",16),"Do it together"),
       movable&&h("button",{class:"act",type:"button","data-up":t.id,onclick:()=>{moveBy(sel,t.id,-1);refocus("up",t.id);}},"Move up"),
@@ -1737,7 +1796,7 @@ function renderList(){
           h("button",{class:"btn small primary",type:"submit"},"Send")));
     }
     const li=h("li",{class:"task "+t.status+(missed?" missed":"")+(own?" movable":""),"data-id":t.id,"data-status":t.status},check,
-      h("div",{class:"body"},h("div",{class:"trow"},h("span",{class:"text"},t.text),grip),meta,withRow,acts,extra,picker),thread);
+      h("div",{class:"body"},h("div",{class:"trow"},h("span",{class:"text"},t.text),grip),meta,withRow,acts,extra,picker),subBox,thread);
     if(own)li.addEventListener("pointerdown",ev=>planDragStart(ev,li,t));
     return li;
   });
@@ -1754,7 +1813,7 @@ function renderList(){
   // Rebuilding the list would drop the caret from an edit or comment box, so put it back afterwards.
   // The same goes for a button the keyboard is on (the move handle, More, Edit), found again by its data attribute.
   const list=$("list"),act=document.activeElement,inList=act&&list.contains(act)&&act.dataset,fkey=inList?act.dataset.key:"",caret=fkey?act.selectionStart:0;
-  const held=inList&&!fkey?["grip","up","down","more","edit","share"].find(k=>act.dataset[k]):"",heldSel=held?'[data-'+held+'="'+act.dataset[held]+'"]':"";
+  const held=inList&&!fkey?["grip","up","down","more","edit","share","sub","subt"].find(k=>act.dataset[k]):"",heldSel=held?'[data-'+held+'="'+act.dataset[held]+'"]':"";
   list.replaceChildren(...items);
   if(fkey){const el=list.querySelector('[data-key="'+fkey+'"]');if(el){el.focus();try{el.setSelectionRange(caret,caret);}catch(e){}}}
   else if(heldSel){const el=list.querySelector(heldSel);if(el)el.focus();}
@@ -2008,7 +2067,7 @@ async function mergeFrom(src){
         // A task still marked "in progress" on a past day, or a second one today, comes over as "to do".
         const status=t.status==="doing"&&(day!==today||to.tasks.some(x=>x.status==="doing"))?"todo":t.status;
         // A fresh id, so the copy is not mistaken for a task the two accounts are "doing together".
-        to.tasks.push({id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:status,startedAt:t.startedAt,doneAt:t.doneAt,by:t.by,sid:t.sid,pomos:t.pomos});
+        to.tasks.push({id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:status,startedAt:t.startedAt,doneAt:t.doneAt,by:t.by,sid:t.sid,subs:t.subs,pomos:t.pomos});
         added++;changed=true;
       }
       for(const pl of from.plays){if(!to.plays.some(x=>x.s===pl.s&&x.g===pl.g)&&to.plays.length<40){to.plays.push(pl);changed=true;}}
