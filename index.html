@@ -242,6 +242,14 @@ input[type=text]:focus,input[type=number]:focus,input[type=time]:focus,input[typ
 .now-min span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .picknav{display:inline-flex;align-items:center;gap:6px;font:800 14px/1 var(--body);font-variant-numeric:tabular-nums}
 .now .btn.tbtn.icon{padding:0;width:44px}
+/* tasks done together */
+.mates{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;font-weight:700}
+.mates .lead,.acts .lead{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:14px;font-weight:700}
+.acts .lead{padding:0 6px 0 10px}
+.mate{display:inline-flex;align-items:center;gap:5px;background:var(--bg2);border-radius:999px;padding:3px 10px 3px 3px}
+.mate.doing{background:var(--hero);color:var(--on-hero)}
+.mate.done{background:var(--accent-soft);color:var(--on-accent-soft)}
+.mate.asked{border:2px dashed var(--control);background:transparent;padding:1px 8px 1px 1px}
 /* suggested tasks */
 .props h2,.props h3{font:700 18px/1.2 var(--display)}
 .prop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:2px solid var(--line)}
@@ -419,6 +427,22 @@ body.dragging-cal,body.dragging-cal *{cursor:grabbing!important;-webkit-user-sel
 .merge{margin:4px 0 10px}
 .merge summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
 .merge .field{max-width:320px}
+.game.played{border-color:var(--accent);background:var(--accent-soft);color:var(--on-accent-soft)}
+.game.played .gt small,.game.played .ic{color:var(--on-accent-soft)}
+.game.playing{border-color:var(--primary);background:var(--amber-soft);color:var(--on-amber-soft)}
+.game.playing .gt small,.game.playing .ic{color:var(--on-amber-soft)}
+.game-item .by .btn{min-height:36px;padding:0 12px;font-size:14px}
+.gstats{display:flex;flex-direction:column;gap:12px}
+.gstats h3{font:700 18px/1.2 var(--display)}
+.gweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.gday{background:var(--bg2);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:74px;font:700 12px/1 var(--body);color:var(--muted)}
+.gday.on{background:var(--accent-soft);color:var(--on-accent-soft)}
+.gday.today{outline:2px solid var(--ink);outline-offset:1px}
+.gday.later{opacity:.55}
+.gday .who{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.grow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:2px solid var(--line);font-size:15px}
+.grow b{flex:1;min-width:0;overflow-wrap:anywhere}
+.grow span{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
 .game-add{margin:6px 0 10px}
 .game-add summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
 .game-add form{margin-top:8px;max-width:460px}
@@ -658,7 +682,7 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
 
       <section class="panel" id="games" aria-label="Games hub" hidden>
         <h2 class="hd2"><span class="hic" data-ic="play"></span><span>Games hub</span></h2>
-        <p class="muted">The games this circle plays together. Each one opens in a new tab.</p>
+        <p class="muted">The games this circle plays together. Each one opens in a new tab and starts a timer; press Done when you finish and the time is logged. A game you have played today turns green.</p>
         <div class="game-grid" id="gameGrid"></div>
         <details class="game-add" id="gameAddBox">
           <summary>Add a game</summary>
@@ -672,6 +696,8 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
           </form>
         </details>
         <p class="hint">A game you add is shown to everyone in this circle with your name on it. You can remove the ones you added.</p>
+        <hr>
+        <div class="gstats" id="gameStats"></div>
       </section>
 
       <section class="panel" id="calendar" aria-label="Circle calendar" hidden>
@@ -1004,6 +1030,7 @@ let edit=null;               // {id, day} of the task being edited
 const openThreads=new Set(); // "ownerUid|taskId" of comment threads that are open
 const drafts={};             // text typed into edit and comment boxes, kept across re-renders
 let lastCommentSeen=Date.now();
+let shareFor="",startWho="",togetherSince=Date.now();   // task whose "together" picker is open; who started a shared task; alerts only for starts after this
 let props=[],lastPropSeen=Date.now();   // tasks suggested from one member to another, waiting or answered
 const nudgedTasks=new Set();           // buddy tasks I have nudged about in this visit
 let chat=[],lastChatSeen=Date.now();   // circle chat, oldest first: messages and "I'm stuck" call-outs
@@ -1017,7 +1044,7 @@ const q={};
 let selfPrompt=false,lastPrompt=Date.now(),lastNudgeSeen=Date.now(),freshBanner=false,audio=null,toastTimer=0;
 let planDrag=null;   // the plan task being dragged to a new place: {id,status}
 let pickId="";       // the task "Pick one thing" is showing, when I have stepped away from the first offer
-let startKind="start";   // what the prompt for startPrompt says: "start" (its time has come) or "missed"
+let startKind="start";   // what the prompt for startPrompt says: "start" (its time has come), "missed", or "together" (a buddy started it)
 let muted=false,shownMissed=0;   // a sound was wanted but the browser blocked it; missed tasks in the list as drawn
 let startPrompt="",startSnooze=null,swReg=null;   // task id whose start time has come; a snoozed one; the service worker (for notifications)
 const NUDGE_REPLIES={on:"On it",stuck:"Stuck, could use help",brk:"On a break"};
@@ -1114,6 +1141,7 @@ function cleanDay(raw,id){
     status:["todo","doing","done"].includes(t.status)?t.status:"todo",
     startedAt:Number(t.startedAt)||0,doneAt:Number(t.doneAt)||0,
     by:String(t.by||"").slice(0,40),   // uid of the buddy who suggested it, if any
+    sid:String(t.sid||"").slice(0,24), // set when this is my copy of a task done together with others
     pomos:Math.min(99,Math.max(0,Math.round(Number(t.pomos)||0)))
   })):[];
   // focus = the running focus timer: which task, focus or break, its length, when it ends (0 while paused)
@@ -1121,7 +1149,10 @@ function cleanDay(raw,id){
   const f=d.focus&&typeof d.focus==="object"&&tasks.some(t=>t.id===String(d.focus.id))?d.focus:null;
   const focus=f?{id:String(f.id),kind:f.kind==="break"?"break":"focus",mins:Math.min(600,Math.max(1,Math.round(Number(f.mins)||25))),
     end:Number(f.end)||0,left:Math.max(0,Number(f.left)||0)}:null;
-  return {uid:id.slice(0,-11),day:id.slice(-10),tasks,focus,updatedAt:Number(d.updatedAt)||0};
+  // plays = games played that day: name, link, when it started and how many minutes (0 = not timed)
+  const plays=Array.isArray(d.plays)?d.plays.filter(p=>p&&typeof p==="object").slice(-40).map(p=>({g:String(p.g||"").replace(/\s+/g," ").trim().slice(0,30),u:safeUrl(p.u),
+    s:Number(p.s)||0,m:Math.min(600,Math.max(0,Math.round(Number(p.m)||0)))})).filter(p=>p.g):[];
+  return {uid:id.slice(0,-11),day:id.slice(-10),tasks,focus,plays,updatedAt:Number(d.updatedAt)||0};
 }
 const busy=k=>!!(q[k]&&(q[k].saving||q[k].dirty));
 const myDay=day=>{const k=me.uid+"_"+day;return days[k]||(days[k]=cleanDay({},k));};
@@ -1232,9 +1263,9 @@ async function answerProp(p,yes){
   if(yes){
     const key=dayDiff(p.day)<0?today:p.day,d=myDay(key);
     if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return;}
-    const t={id:Math.random().toString(36).slice(2,10),text:p.msg,time:p.time,mins:p.mins,status:"todo",startedAt:0,doneAt:0,by:p.from,pomos:0};
+    const t={id:Math.random().toString(36).slice(2,10),text:p.msg,time:p.time,mins:p.mins,status:"todo",startedAt:0,doneAt:0,by:p.from,sid:p.sid||"",pomos:0};
     d.tasks.push(t);placeTimed(d,t);saveDay(key);
-    toast("Added to your plan for "+dayWords(key)+".");
+    toast(p.sid?"Added to your plan. You and "+realName(p.from)+" are doing it together.":"Added to your plan for "+dayWords(key)+".");
   }
   try{await updateDoc(ref("nudges",p.id),{reply:yes?"yes":"no",repliedAt:Date.now()});}catch(e){note("Couldn't send your answer. Try again.");}
 }
@@ -1245,9 +1276,9 @@ function renderProps(){
   if(!ready||!mine()||!list.length){box.hidden=true;return;}
   put(box,h("h2",null,list.length===1?"1 task suggested for you":list.length+" tasks suggested for you"),
     ...list.map(p=>h("div",{class:"prop"},avatar(p.from,32),
-      h("div",{class:"ptxt"},h("b",null,p.msg),h("span",{class:"muted"},realName(p.from)+" suggests it · "+propWhen(p))),
+      h("div",{class:"ptxt"},h("b",null,p.msg),h("span",{class:"muted"},realName(p.from)+(p.sid?" invites you to do it together · ":" suggests it · ")+propWhen(p))),
       h("div",{class:"row"},
-        h("button",{class:"btn small primary",type:"button","aria-label":"Accept: "+p.msg,onclick:e=>{e.target.disabled=true;answerProp(p,true);}},"Accept"),
+        h("button",{class:"btn small primary",type:"button","aria-label":(p.sid?"Join: ":"Accept: ")+p.msg,onclick:e=>{e.target.disabled=true;answerProp(p,true);}},p.sid?"Join":"Accept"),
         h("button",{class:"btn small",type:"button","aria-label":"Decline: "+p.msg,onclick:e=>{e.target.disabled=true;answerProp(p,false);}},"Decline")))));
   box.hidden=false;
 }
@@ -1262,6 +1293,45 @@ function renderSent(){
       h("button",{class:"act icon danger",type:"button","aria-label":(p.reply?"Clear: ":"Withdraw: ")+p.msg,title:p.reply?"Clear":"Withdraw",
         onclick:async()=>{try{await deleteDoc(ref("nudges",p.id));}catch(e){note("Couldn't remove that. Try again.");}}},ic("trash",16)))));
   box.hidden=false;
+}
+/* Doing a task together. Everyone keeps their own copy in their own plan (nobody can write in someone else's);
+   the copies are tied by a shared id: the first task's own id. Whoever has a copy shows up on everyone's card. */
+const sidOf=t=>t.sid||t.id;
+function matesOf(uid,t){
+  const sid=sidOf(t),out=[];
+  for(const k in days){const d=days[k];if(d.uid===uid||!members[d.uid])continue;// Tied only when one of the two copies names the other's id; two tasks that merely carry the same id
+    // (copies made when someone moved between accounts) are not "together".
+    const x=d.tasks.find(y=>(y.sid&&y.sid===sid)||(t.sid&&sidOf(y)===t.sid));if(x)out.push({uid:d.uid,t:x,day:d.day});}
+  return out.sort((a,b)=>joinOrder().indexOf(a.uid)-joinOrder().indexOf(b.uid));
+}
+const stateWord=t=>t.status==="doing"?"in progress":t.status==="done"?"done":"to do";
+// Ask a buddy to do one of my tasks with me: they get it as an invitation and join by accepting.
+async function inviteTogether(t,uid){
+  try{
+    await addDoc(col("nudges"),{day:sel,from:me.uid,to:uid,kind:"task",msg:t.text.slice(0,120),time:t.time,mins:t.mins,sid:sidOf(t),at:Date.now(),reply:""});
+    toast("Invited "+realName(uid)+" to do “"+t.text.slice(0,40)+"” together.");
+  }catch(e){note("That invite didn't send. Check your connection and try again.");}
+}
+// Join a task on a buddy's plan: it is added to my plan for the same day and time, tied to theirs.
+function joinTask(t){
+  const key=dayDiff(sel)<0?today:sel,d=myDay(key),owner=view;
+  if(d.tasks.some(x=>x.sid===sidOf(t))){toast("That task is already in your plan.");return;}
+  if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return;}
+  const n={id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:"",sid:sidOf(t),pomos:0};
+  d.tasks.push(n);placeTimed(d,n);saveDay(key);
+  toast("Added to your plan for "+dayWords(key)+". You and "+realName(owner)+" are doing it together.",5000);
+}
+// When someone starts a task I share with them and mine is still waiting, say so once.
+function checkTogether(){
+  if(!ready||!me)return;
+  let newest=null;
+  tasksOf(me.uid,today).forEach(t=>{
+    if(t.status!=="todo")return;
+    matesOf(me.uid,t).forEach(m=>{if(m.t.status==="doing"&&m.t.startedAt>togetherSince&&(!newest||m.t.startedAt>newest.at))newest={at:m.t.startedAt,t,uid:m.uid};});
+  });
+  if(!newest)return;
+  togetherSince=newest.at;startPrompt=newest.t.id;startKind="together";startWho=newest.uid;freshBanner=true;chime();
+  popup(realName(newest.uid)+" started “"+newest.t.text.slice(0,60)+"”","You are doing this one together. Start yours in Pact.","pact-together");
 }
 // A nudge about one particular task on a buddy's plan.
 async function nudgeTask(t){
@@ -1288,7 +1358,7 @@ function moveTasks(from,to,ids){
   if(b.tasks.length+moving.length>30){note(dayName(to,true)+" is full. Remove something there first.");return;}
   a.tasks=a.tasks.filter(t=>!ids.includes(t.id));
   if(a.focus&&ids.includes(a.focus.id))a.focus=null;
-  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
+  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",sid:t.sid||"",pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
   saveDay(from);saveDay(to);
 }
 // Reordering inside one day: put task `id` just before or after task `targetId`.
@@ -1503,6 +1573,8 @@ function renderNow(){
   }else{
     txt.push(h("span",{class:"label"},"Today"),h("span",{class:"what"},mine()?"What's the one thing you'll do first?":who+" hasn't planned today yet."));
   }
+  const shown1=doing||next,with1=ready&&shown1?matesOf(view,shown1):[];
+  if(with1.length)txt.push(h("span",{class:"meta"},"Together with "+with1.map(m=>nm(m.uid).replace(/^You$/,"you")+" ("+stateWord(m.t)+")").join(", ")));
   if(ready&&!mine()&&day&&day.updatedAt)txt.push(h("span",{class:"meta"},"Last activity "+ago(day.updatedAt)));
   let dial=null;
   if(timing){
@@ -1600,6 +1672,12 @@ function renderList(){
       t.mins?h("span",{class:"tag"},t.mins+" min"):null,
       t.pomos?h("span",{class:"tag"},ic("timer",15),t.pomos+(t.pomos===1?" focus block":" focus blocks")):null,
       t.by&&members[t.by]?h("span",{class:"tag"},ic("users",15),"from "+nm(t.by).replace(/^You$/,"you")):null);
+    // Who else has this task (done together), and whom I have invited to it.
+    const mates=matesOf(view,t),asked=own?props.filter(p=>p.from===me.uid&&p.sid===sidOf(t)&&!p.reply&&members[p.to]&&!mates.some(m=>m.uid===p.to)):[];
+    const withRow=mates.length||asked.length?h("div",{class:"mates"},h("span",{class:"lead"},ic("users",15),"Together with"),
+      ...mates.map(m=>h("span",{class:"mate "+m.t.status},avatar(m.uid,22),nm(m.uid).replace(/^You$/,"you")+" · "+stateWord(m.t))),
+      ...asked.map(p=>h("span",{class:"mate asked"},avatar(p.to,22),realName(p.to)+" · invited"))):null;
+    const iAmIn=!own&&mates.some(m=>m.uid===me.uid);
     const key=view+"|"+t.id,cs=comments[key]||[],open=openThreads.has(key);
     if(own&&edit&&edit.id===t.id&&edit.day===sel){
       const ek="e:"+t.id,inp=h("input",{type:"text",id:"edit-"+t.id,"data-key":ek,maxlength:"120",oninput:e=>{drafts[ek]=e.target.value;}});
@@ -1623,6 +1701,8 @@ function renderList(){
       own&&isToday&&t.status==="todo"&&h("button",{class:"act",type:"button",onclick:()=>setStatus(t.id,"doing")},ic("play",16),"Start"),
       own&&isToday&&!done&&!(focusOf(me.uid)&&focusOf(me.uid).id===t.id)&&h("button",{class:"act",type:"button","aria-label":"Start a focus timer on: "+t.text,
         onclick:()=>{startFocus(t.id);$("now").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}},ic("timer",16),h("span",{class:"lbl"},"Focus")),
+      !own&&!done&&!iAmIn&&dayDiff(sel)>=0&&h("button",{class:"act",type:"button","aria-label":"Join "+realName(view)+" on: "+t.text,
+        onclick:()=>joinTask(t)},ic("users",16),"Join"),
       !own&&isToday&&!done&&h("button",{class:"act",type:"button",disabled:nudgedTasks.has(t.id)?true:null,"aria-label":"Nudge "+realName(view)+" about: "+t.text,
         onclick:()=>nudgeTask(t)},ic("bell",16),nudgedTasks.has(t.id)?"Nudged":"Nudge"),
       own&&h("button",{class:"act",type:"button","data-edit":t.id,"aria-label":"Edit: "+t.text,onclick:()=>startEdit(t)},ic("edit",16),h("span",{class:"lbl"},"Edit")),
@@ -1631,7 +1711,12 @@ function renderList(){
         ic("chat",16),cs.length?h("span",{class:"cnt"},String(cs.length)):null,h("span",{class:"lbl"},cs.length?(cs.length===1?" comment":" comments"):"Comment")),
       own&&h("button",{class:"act",type:"button","data-more":t.id,"aria-expanded":more?"true":"false","aria-label":"More actions for: "+t.text,
         onclick:()=>{if(more)openMore.delete(t.id);else openMore.add(t.id);renderList();const b=$("list").querySelector('[data-more="'+t.id+'"]');if(b)b.focus();}},ic("dots",16),h("span",{class:"lbl"},"More")));
+    const pickable=own&&!done&&dayDiff(sel)>=0?joinOrder().filter(u=>u!==me.uid&&!mates.some(m=>m.uid===u)&&!asked.some(p=>p.to===u)):[];
+    const picker=own&&shareFor===t.id&&more?h("div",{class:"acts extra"},h("span",{class:"lead"},pickable.length?"Invite:":"Everyone is already on it or invited."),
+      ...pickable.map(u=>h("button",{class:"act",type:"button","aria-label":"Invite "+realName(u)+" to do this together",onclick:()=>{inviteTogether(t,u);}},avatar(u,22),realName(u)))):null;
     const extra=more?h("div",{class:"acts extra"},
+      own&&!done&&dayDiff(sel)>=0&&joinOrder().length>1&&h("button",{class:"act",type:"button","data-share":t.id,"aria-expanded":shareFor===t.id?"true":"false",
+        onclick:()=>{shareFor=shareFor===t.id?"":t.id;renderList();refocus("share",t.id);}},ic("users",16),"Do it together"),
       movable&&h("button",{class:"act",type:"button","data-up":t.id,onclick:()=>{moveBy(sel,t.id,-1);refocus("up",t.id);}},"Move up"),
       movable&&h("button",{class:"act",type:"button","data-down":t.id,onclick:()=>{moveBy(sel,t.id,1);refocus("down",t.id);}},"Move down"),
       !done&&h("a",{class:"act",href:calLink(t.text,sel,t.time,t.mins),target:"_blank",rel:"noopener"},ic("calendar",16),"Add to calendar"),
@@ -1652,7 +1737,7 @@ function renderList(){
           h("button",{class:"btn small primary",type:"submit"},"Send")));
     }
     const li=h("li",{class:"task "+t.status+(missed?" missed":"")+(own?" movable":""),"data-id":t.id,"data-status":t.status},check,
-      h("div",{class:"body"},h("div",{class:"trow"},h("span",{class:"text"},t.text),grip),meta,acts,extra),thread);
+      h("div",{class:"body"},h("div",{class:"trow"},h("span",{class:"text"},t.text),grip),meta,withRow,acts,extra,picker),thread);
     if(own)li.addEventListener("pointerdown",ev=>planDragStart(ev,li,t));
     return li;
   });
@@ -1669,7 +1754,7 @@ function renderList(){
   // Rebuilding the list would drop the caret from an edit or comment box, so put it back afterwards.
   // The same goes for a button the keyboard is on (the move handle, More, Edit), found again by its data attribute.
   const list=$("list"),act=document.activeElement,inList=act&&list.contains(act)&&act.dataset,fkey=inList?act.dataset.key:"",caret=fkey?act.selectionStart:0;
-  const held=inList&&!fkey?["grip","up","down","more","edit"].find(k=>act.dataset[k]):"",heldSel=held?'[data-'+held+'="'+act.dataset[held]+'"]':"";
+  const held=inList&&!fkey?["grip","up","down","more","edit","share"].find(k=>act.dataset[k]):"",heldSel=held?'[data-'+held+'="'+act.dataset[held]+'"]':"";
   list.replaceChildren(...items);
   if(fkey){const el=list.querySelector('[data-key="'+fkey+'"]');if(el){el.focus();try{el.setSelectionRange(caret,caret);}catch(e){}}}
   else if(heldSel){const el=list.querySelector(heldSel);if(el)el.focus();}
@@ -1820,7 +1905,7 @@ function renderBanner(){
     put(b,h("strong",null,ic(play?"play":"users",24),h("span",null,play?realName(call.from)+" invites you to play "+call.msg+".":realName(call.from)+" is stuck and asks for a quick call."+(call.msg?" “"+call.msg+"”":""))),
       quiet(),
       h("div",{class:"row"},
-        play&&isHubLink(call.link)?h("a",{class:"btn",href:call.link,target:"_blank",rel:"noopener noreferrer",onclick:()=>setTimeout(close,0)},"Play "+call.msg):null,
+        play&&isHubLink(call.link)?h("a",{class:"btn",href:call.link,target:"_blank",rel:"noopener noreferrer",onclick:()=>{startPlay({name:call.msg,url:call.link});setTimeout(close,0);}},"Play "+call.msg):null,
         !play&&call.link?h("a",{class:"btn",href:call.link,target:"_blank",rel:"noopener",onclick:()=>setTimeout(close,0)},"Join on Google Meet"):null,
         h("button",{class:"btn",type:"button",onclick:()=>{close();openChat("all");}},"Reply in chat"),
         h("button",{class:"btn",type:"button",onclick:close},"Not now")));
@@ -1844,14 +1929,16 @@ function renderBanner(){
     // A timed task has reached its start time: one tap starts it, or push it back five minutes.
     b.classList.remove("cheer");
     const close=()=>{startPrompt="";lastPrompt=Date.now();renderBanner();};
-    const late=startKind==="missed";b.classList.toggle("missed",late);
+    const late=startKind==="missed",joint=startKind==="together";b.classList.toggle("missed",late);
     // "missed" = it should have started a while ago: start it first, or give it a new day.
-    put(b,h("strong",null,ic(late?"bell":"clock",24),h("span",null,late?"Missed: "+due.text+" (was set for "+due.time+"). Do it first?":"Time to start: "+due.text+" ("+due.time+")")),
+    // "together" = a buddy has just started a task we share.
+    put(b,h("strong",null,ic(joint?"users":late?"bell":"clock",24),h("span",null,joint?realName(startWho)+" started “"+due.text+"”. You're doing it together. Start yours?"
+      :late?"Missed: "+due.text+" (was set for "+due.time+"). Do it first?":"Time to start: "+due.text+" ("+due.time+")")),
       quiet(),
       h("div",{class:"row"},
         h("button",{class:"btn",type:"button",onclick:()=>setStatus(due.id,"doing")},"Start now"),
         late?h("button",{class:"btn",type:"button",onclick:()=>{const id=due.id;startPrompt="";moveTasks(today,shift(today,1),[id]);toast("Moved to tomorrow.");}},"Move to tomorrow")
-          :h("button",{class:"btn",type:"button",onclick:()=>{startSnooze={id:due.id,at:Date.now()+5*60000};close();toast("I'll ask again in 5 minutes.");}},"In 5 minutes"),
+          :joint?null:h("button",{class:"btn",type:"button",onclick:()=>{startSnooze={id:due.id,at:Date.now()+5*60000};close();toast("I'll ask again in 5 minutes.");}},"In 5 minutes"),
         h("button",{class:"btn",type:"button",onclick:close},"Not now")));
     b.hidden=false;
   }else if(selfPrompt){
@@ -1867,6 +1954,15 @@ function renderBanner(){
         first?h("button",{class:"btn",type:"button",onclick:()=>setStatus(first.id,"doing")},"Start it now")
           :h("button",{class:"btn",type:"button",onclick:()=>{close();saveDay(today);}},doing?"Yes, still on it":"Picking one now"),
         h("button",{class:"btn",type:"button",onclick:close},first?"Not now":"Taking a break")));
+    b.hidden=false;
+  }else if(playNow()){
+    // A game is being timed: one tap to say it's finished.
+    const p=playNow(),mins=Math.max(0,Math.round((Date.now()-p.start)/60000));
+    b.classList.remove("cheer");
+    put(b,h("strong",null,ic("play",24),h("span",null,"Playing "+p.name+" · "+(mins?fmtMins(mins)+" so far":"just started"))),
+      h("div",{class:"row"},
+        h("button",{class:"btn",type:"button",onclick:()=>endPlay()},"I'm done"),
+        h("button",{class:"btn",type:"button",onclick:()=>endPlay(0,true,true)},"Don't count it")));
     b.hidden=false;
   }else b.hidden=true;
   b.classList.toggle("fresh",freshBanner&&!b.hidden);freshBanner=false;
@@ -1911,12 +2007,14 @@ async function mergeFrom(src){
         if(to.tasks.length>=40){full++;continue;}
         // A task still marked "in progress" on a past day, or a second one today, comes over as "to do".
         const status=t.status==="doing"&&(day!==today||to.tasks.some(x=>x.status==="doing"))?"todo":t.status;
-        to.tasks.push({id:t.id,text:t.text,time:t.time,mins:t.mins,status:status,startedAt:t.startedAt,doneAt:t.doneAt,by:t.by,pomos:t.pomos});
+        // A fresh id, so the copy is not mistaken for a task the two accounts are "doing together".
+        to.tasks.push({id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:status,startedAt:t.startedAt,doneAt:t.doneAt,by:t.by,sid:t.sid,pomos:t.pomos});
         added++;changed=true;
       }
+      for(const pl of from.plays){if(!to.plays.some(x=>x.s===pl.s&&x.g===pl.g)&&to.plays.length<40){to.plays.push(pl);changed=true;}}
       if(!changed)continue;
       to.tasks=ordered(to.tasks);to.updatedAt=Date.now();
-      batch.set(ref("days",key),JSON.parse(JSON.stringify({uid:me.uid,day:day,tasks:to.tasks,focus:to.focus,updatedAt:to.updatedAt})));
+      batch.set(ref("days",key),JSON.parse(JSON.stringify({uid:me.uid,day:day,tasks:to.tasks,focus:to.focus,plays:to.plays,updatedAt:to.updatedAt})));
       daysTouched++;ops++;
       if(ops>=400){await batch.commit();batch=writeBatch(db);ops=0;}
     }
@@ -2304,19 +2402,84 @@ async function inviteGame(g){
     toast("Invite sent. Your buddies see “Play "+g.name+"” in the chat.",5000);}
   catch(e){invited.delete(g.url);renderGames();note("That invite didn't send. Check your connection and try again.");}
 }
+/* Playing a game. Opening a game from Pact starts a timer (kept on this device); "Done" stops it and logs the
+   game and its minutes on my own day, where the circle's stats can count it. Opening another game while one is
+   running ends the first at that moment. A timer left running for three hours is logged as played, with no time. */
+const playKey=()=>"pact.play."+gid;
+function playNow(){try{const p=JSON.parse(store.get(playKey(),"")||"null");return p&&p.url&&p.start?p:null;}catch(e){return null;}}
+const fmtMins=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" min":"");
+const playsOf=(uid,day)=>{const d=days[uid+"_"+day];return d&&d.plays?d.plays:[];};
+function logPlay(p,mins){
+  const dk=dayKey(new Date(p.start)),day=dayDiff(dk)<-BACK||dayDiff(dk)>0?today:dk,d=myDay(day);
+  d.plays.push({g:String(p.name).slice(0,30),u:p.url,s:p.start,m:mins});if(d.plays.length>40)d.plays=d.plays.slice(-40);
+  saveDay(day);
+}
+function repaintPlay(){if(!me||$("app").hidden)return;renderBanner();if(mode==="games")renderGames();}
+function startPlay(g){
+  const cur=playNow(),now=Date.now();
+  if(cur&&cur.url===g.url)return;            // the same game opened again: the timer keeps running
+  if(cur)endPlay(now,true);
+  store.set(playKey(),JSON.stringify({name:g.name,url:g.url,start:now}));
+  setTimeout(repaintPlay,0);
+}
+function endPlay(at,quiet,drop){
+  const p=playNow();if(!p)return;
+  store.set(playKey(),"");
+  if(!drop){
+    const mins=Math.min(180,Math.max(1,Math.round(((at||Date.now())-p.start)/60000)));
+    logPlay(p,mins);if(!quiet)toast(p.name+": "+fmtMins(mins)+". Logged.",6000);
+  }
+  repaintPlay();
+}
+function sweepPlay(){const p=playNow();if(p&&Date.now()-p.start>3*3600000){store.set(playKey(),"");logPlay(p,0);repaintPlay();}}
+// Stats: who played on which days this week (Monday to Sunday), how long, and the games played most in four weeks.
+function renderGameStats(){
+  const box=$("gameStats"),ids=joinOrder(),mon=shift(today,-weekdayIdx),week=[...Array(7)].map((_,i)=>shift(mon,i)),sofar=weekdayIdx+1;
+  const per=ids.map(u=>{let dys=0,n=0,m=0;week.forEach(k=>{const p=playsOf(u,k);if(p.length)dys++;n+=p.length;m+=p.reduce((a,x)=>a+x.m,0);});return {u,dys,n,m};});
+  const mine=per.find(x=>x.u===me.uid)||{dys:0,n:0,m:0},allM=per.reduce((a,x)=>a+x.m,0),allN=per.reduce((a,x)=>a+x.n,0);
+  const anyDays=week.filter(k=>ids.some(u=>playsOf(u,k).length)).length,together=ids.length>1?week.filter(k=>ids.every(u=>playsOf(u,k).length)).length:0;
+  const tally={};
+  for(let i=0;i<28;i++){const k=shift(today,-i);ids.forEach(u=>playsOf(u,k).forEach(p=>{const t=tally[p.g]||(tally[p.g]={n:0,m:0,timed:0});t.n++;if(p.m){t.m+=p.m;t.timed++;}}));}
+  const top=Object.keys(tally).map(g=>({g,...tally[g]})).sort((a,b)=>b.n-a.n||b.m-a.m).slice(0,5);
+  const tile=(cls,icon,big,label)=>h("div",{class:"tile "+cls},h("span",{class:"dot"},ic(icon,18)),h("b",null,big),h("span",null,label));
+  put(box,h("h3",null,"This week"),
+    h("div",{class:"tiles"},
+      tile("green","check",mine.dys+"/"+sofar,"days you played"),
+      tile("","timer",mine.m?fmtMins(mine.m):"0 min","your time"),
+      tile("ink","users",allM?fmtMins(allM):"0 min","the circle's time")),
+    h("div",{class:"gweek",role:"list","aria-label":"Who played on each day this week"},...week.map((k,i)=>{
+      const who=ids.filter(u=>playsOf(u,k).length);
+      return h("div",{class:"gday"+(who.length?" on":"")+(k===today?" today":"")+(i>weekdayIdx?" later":""),role:"listitem",
+        "aria-label":keyDate(k).toLocaleDateString(undefined,{weekday:"long"})+": "+(who.length?who.map(realName).join(", ")+" played":"nobody played")},
+        keyDate(k).toLocaleDateString(undefined,{weekday:"short"}),h("span",{class:"who"},...who.slice(0,6).map(u=>avatar(u,22))));})),
+    h("p",{class:"muted"},allN?"Someone played on "+anyDays+" of "+sofar+(sofar===1?" day":" days")+" so far"+(ids.length>1?", and everyone played on "+together:"")+". "+allN+(allN===1?" game":" games")+" in total."
+      :"Nobody has logged a game this week yet. Open one above to start."),
+    ...per.filter(x=>x.n).sort((a,b)=>b.m-a.m||b.n-a.n).map(x=>h("div",{class:"grow"},avatar(x.u,28),h("b",null,nm(x.u)),
+      h("span",null,x.dys+(x.dys===1?" day":" days")+" · "+x.n+(x.n===1?" game":" games")+(x.m?" · "+fmtMins(x.m):"")))),
+    top.length?h("h3",null,"Most played in the last 4 weeks"):null,
+    ...top.map(t=>h("div",{class:"grow"},h("b",null,t.g),h("span",null,t.n+(t.n===1?" time":" times")+(t.timed?" · about "+fmtMins(Math.max(1,Math.round(t.m/t.timed)))+" each":"")))));
+}
 function renderGames(){
+  sweepPlay();
+  const run=playNow(),mineToday=playsOf(me.uid,today);
   const seen=new Set(),items=[];
   const add=(name,url,by)=>{if(seen.has(url))return;seen.add(url);items.push({name:name||hostOf(url),url,by});};
   GAMES.forEach(g=>add(g[0],g[1],""));
   joinOrder().forEach(u=>(members[u].games||[]).forEach(g=>add(g.name,g.url,u)));
-  put($("gameGrid"),...items.map((g,i)=>h("div",{class:"game-item"},
-    h("a",{class:"game",href:g.url,target:"_blank",rel:"noopener noreferrer","aria-label":"Play "+g.name+" (opens "+hostOf(g.url)+" in a new tab)"},
+  put($("gameGrid"),...items.map((g,i)=>{
+    const on=run&&run.url===g.url,done=mineToday.filter(p=>p.u===g.url),mins=done.reduce((a,p)=>a+p.m,0);
+    const state=on?"Playing since "+hhmm(run.start):done.length?"Played today"+(mins?" · "+fmtMins(mins):""):hostOf(g.url);
+    return h("div",{class:"game-item"},
+    h("a",{class:"game"+(on?" playing":done.length?" played":""),href:g.url,target:"_blank",rel:"noopener noreferrer",onclick:()=>startPlay(g),
+      "aria-label":"Play "+g.name+" (opens "+hostOf(g.url)+" in a new tab)"+(on?", playing now":done.length?", played today":"")},
       h("span",{class:"tile","aria-hidden":"true",style:"background:"+AVATAR_COLORS[i%AVATAR_COLORS.length]},g.name.slice(0,1).toUpperCase()),
-      h("span",{class:"gt"},h("b",null,g.name),h("small",null,hostOf(g.url))),ic("arrow",18)),
+      h("span",{class:"gt"},h("b",null,g.name),h("small",null,state)),ic(done.length&&!on?"check":"arrow",18)),
     h("span",{class:"by"},
+      on?h("button",{class:"btn small primary",type:"button","aria-label":"I have finished playing "+g.name,onclick:()=>endPlay()},"Done"):null,
       h("button",{class:"linkbtn",type:"button",disabled:invited.has(g.url)?true:null,"aria-label":"Invite the circle to play "+g.name,onclick:()=>inviteGame(g)},invited.has(g.url)?"Invited":"Invite the circle"),
       g.by?"Added by "+nm(g.by).replace(/^You$/,"you"):null,
-      g.by===me.uid?h("button",{class:"linkbtn",type:"button","aria-label":"Remove "+g.name+" from the hub",onclick:()=>saveGames(members[me.uid].games.filter(x=>x.url!==g.url),"Removed from the hub.")},"Remove"):null))));
+      g.by===me.uid?h("button",{class:"linkbtn",type:"button","aria-label":"Remove "+g.name+" from the hub",onclick:()=>saveGames(members[me.uid].games.filter(x=>x.url!==g.url),"Removed from the hub.")},"Remove"):null));}));
+  renderGameStats();
 }
 async function saveGames(list,done){
   try{await updateDoc(ref("members",me.uid),{games:list});toast(done);return true;}
@@ -2500,7 +2663,7 @@ function renderChat(){
         call?h("p",null,h("b",null,own?"You asked for a call.":"Is stuck and asks for a quick call."),m.msg?" “"+m.msg+"”":"")
           :game?h("p",null,h("b",null,own?"You invited the circle to play "+m.msg+".":"Let's play "+m.msg+"!"))
           :h("p",null,m.msg),
-        game&&isHubLink(m.link)?h("a",{class:"btn small primary",href:m.link,target:"_blank",rel:"noopener noreferrer",onclick:()=>{callDone.add(m.id);setTimeout(renderBanner,0);}},"Play "+m.msg):null,
+        game&&isHubLink(m.link)?h("a",{class:"btn small primary",href:m.link,target:"_blank",rel:"noopener noreferrer",onclick:()=>{callDone.add(m.id);startPlay({name:m.msg,url:m.link});setTimeout(renderBanner,0);}},"Play "+m.msg):null,
         call&&m.link&&open?h("a",{class:"btn small primary",href:m.link,target:"_blank",rel:"noopener",onclick:()=>{callDone.add(m.id);setTimeout(renderBanner,0);}},"Join on Google Meet"):null,
         call&&m.link&&!open?h("p",{class:"hint"},"This call-out is more than two hours old."):null),
       own?h("div",{class:"tools"},
@@ -2648,7 +2811,7 @@ function start(){
   unsubs.push(onSnapshot(query(col("days"),where("day",">=",shift(today,-BACK)),where("day","<=",shift(today,AHEAD))),snap=>{
     const fresh={};snap.forEach(d=>{if(/^.+_\d{4}-\d\d-\d\d$/.test(d.id))fresh[d.id]=cleanDay(d.data(),d.id);});
     for(const k in days)if(busy(k))fresh[k]=days[k];
-    days=fresh;ready=true;render();
+    days=fresh;ready=true;checkTogether();render();
   },fail));
   // Nudges, cheers and task comments share one collection. Nudges and cheers matter for today only;
   // a comment carries its task's day and id, and is shown for as long as that day is on screen.
@@ -2658,7 +2821,8 @@ function start(){
       const x=d.data()||{};
       if(x.kind==="task"){
         const pr={id:d.id,day:/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:today,from:String(x.from||""),to:String(x.to||""),msg:String(x.msg||"").replace(/\s+/g," ").trim().slice(0,120),
-          time:/^\d\d:\d\d$/.test(x.time)?x.time:"",mins:Number(x.mins)>0?Math.min(600,Math.round(Number(x.mins))):0,at:Number(x.at)||0,reply:String(x.reply||""),repliedAt:Number(x.repliedAt)||0};
+          time:/^\d\d:\d\d$/.test(x.time)?x.time:"",mins:Number(x.mins)>0?Math.min(600,Math.round(Number(x.mins))):0,at:Number(x.at)||0,reply:String(x.reply||""),repliedAt:Number(x.repliedAt)||0,
+          sid:String(x.sid||"").slice(0,24)};
         if(pr.msg&&pr.from&&pr.to)sugg.push(pr);
         return;
       }
@@ -2944,6 +3108,8 @@ function wire(){
   },30000);
   setInterval(tickFocus,1000);
   setInterval(checkTimed,5000);
+  setInterval(()=>{if(!ready||!me)return;sweepPlay();if(playNow()&&!$("banner").contains(document.activeElement))repaintPlay();},30000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ready&&me&&playNow())repaintPlay();});
   setInterval(()=>{const l=$("calNowLine");if(!l||calDrag)return;const n=new Date();l.style.top=((n.getHours()*60+n.getMinutes()-Number(l.dataset.lo)*60)/60*CAL_H)+"px";},60000);   // timed tasks are checked often so the start chime is on time
 }
 async function signIn(fn){

@@ -65,6 +65,14 @@ exactly what you see, look for the closest match.
   for you" with Accept and Decline; only an accepted one goes into their
   plan, tagged with who it came from. You see Waiting, Accepted or Declined
   under their list and can withdraw a suggestion.
+- **Doing a task together.** Two ways in: on your own task, More → "Do it
+  together" invites a buddy, who joins by accepting; on a buddy's plan, Join
+  on one of their tasks adds it to your plan for the same day and time.
+  Everyone keeps their own copy and ticks it off themselves, and each card
+  shows who else is on it and how far they are ("Together with Sam · in
+  progress"). When one person starts the task, the others get a chime and a
+  prompt to start theirs. Later changes to the words or the time are not
+  carried across to the other copies.
 - **Nudging about one task.** On a buddy's plan, each open task for today has
   a Nudge button. The nudge they receive names the task.
 - **On a phone.** The views and the chat sit in a bar at the bottom of the
@@ -76,6 +84,16 @@ exactly what you see, look for the closest match.
   `GAMES` array near the top of the script in `index.html`. Anyone in the
   circle can add a game under "Add a game" (https links only); it is saved on
   their profile, shown to the circle with their name, and they can remove it.
+- **Game time and stats.** Opening a game from Pact starts a timer. Press
+  Done on the game (or "I'm done" in the bar at the top of the page) when you
+  finish and the minutes are logged; the game's box turns green for the rest
+  of the day. Opening another game while one is running ends the first at
+  that moment, "Don't count it" drops a timer, and one left running for three
+  hours is logged as played without a time. The times are what people report
+  by pressing the buttons: Pact cannot see inside another site. Under the
+  games, "This week" shows the days you played, your time and the circle's
+  time, who played on which day, a line per person, and the games played
+  most in the last four weeks with their average time.
 - **Circle chat.** A small chat for the whole circle, in the side column
   (the Chat button at the top jumps to it and shows how many messages are
   new). Messages are up to 140 characters, are kept for about four weeks,
