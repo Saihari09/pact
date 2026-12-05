@@ -1373,9 +1373,9 @@ function checkTogether(){
 // A nudge about one particular task on a buddy's plan.
 async function nudgeTask(t){
   const to=view;if(to===me.uid||nudgedTasks.has(t.id))return;
-  nudgedTasks.add(t.id);renderList();
+  nudgedTasks.add(t.id);renderList();renderNow();
   try{await addDoc(col("nudges"),{day:today,from:me.uid,to:to,kind:"nudge",task:t.id,msg:"",at:Date.now(),reply:""});toast("Nudged "+realName(to)+" about “"+t.text.slice(0,40)+"”.");}
-  catch(e){nudgedTasks.delete(t.id);renderList();note("That nudge didn't send. Check your connection and try again.");}
+  catch(e){nudgedTasks.delete(t.id);renderList();renderNow();note("That nudge didn't send. Check your connection and try again.");}
 }
 function setStatus(id,status){
   const d=myDay(today),t=d.tasks.find(x=>x.id===id);if(!t)return;
@@ -1553,6 +1553,9 @@ function pickStep(d){
   pickId=c[(i+d+c.length)%c.length].id;renderNow();
   const b=$("now").querySelector('[data-pick="'+(d<0?"prev":"next")+'"]');if(b)b.focus();
 }
+// On a buddy's plan the top card gets a Nudge button for the task it shows.
+const heroNudge=t=>h("button",{class:"btn",type:"button","data-hero":"nudge",disabled:nudgedTasks.has(t.id)?true:null,
+  "aria-label":"Nudge "+realName(view)+" about: "+t.text,onclick:()=>nudgeTask(t)},ic("bell",20),nudgedTasks.has(t.id)?"Nudged":"Nudge about this");
 function renderNow(){
   const box=$("now"),tasks=tasksOf(view,today),day=days[view+"_"+today],who=realName(view);
   const cands=ready?pickCands(view):[],at=mine()?Math.max(0,cands.findIndex(t=>t.id===pickId)):0;
@@ -1593,7 +1596,7 @@ function renderNow(){
           ?h("button",{class:"btn tbtn",type:"button",onclick:pauseFocus},"Pause timer")
           :h("button",{class:"btn tbtn",type:"button",onclick:resumeFocus},"Resume timer")),
         timing&&h("button",{class:"btn tbtn",type:"button",onclick:endFocus},brk?"Skip break":"Stop timer"));
-    }
+    }else btns.push(heroNudge(doing));
   }else if(next){
     txt.push(h("span",{class:"label"},late?(mine()?"Missed · do this first":who+" missed this"):mine()?"Pick one thing":who+" hasn't started this yet"),h("span",{class:"what"},next.text));
     if(next.time||next.mins)txt.push(h("span",{class:"meta"},[next.time&&(late?"Was set for ":"Set for ")+next.time,next.mins&&next.mins+" min"].filter(Boolean).join(" · ")));
@@ -1604,7 +1607,10 @@ function renderNow(){
         h("span",{"aria-live":"polite"},(at+1)+" of "+cands.length),
         h("button",{class:"btn tbtn icon",type:"button","data-pick":"next","aria-label":"Next task",onclick:()=>pickStep(1)},ic("right",20))));
     }
-    else txt.push(h("span",{class:"meta"},"Nothing is marked as in progress. A nudge might help."));
+    else{
+      txt.push(h("span",{class:"meta"},"Nothing is marked as in progress. A nudge might help."));
+      btns.push(heroNudge(next));
+    }
   }else if(tasks.length){
     txt.push(h("span",{class:"label"},"All done"),h("span",{class:"what"},mine()?"Everything for today is finished.":who+" finished everything for today."));
   }else{

@@ -82,7 +82,8 @@ exactly what you see, look for the closest match.
   prompt to start theirs. Later changes to the words or the time are not
   carried across to the other copies.
 - **Nudging about one task.** On a buddy's plan, each open task for today has
-  a Nudge button. The nudge they receive names the task.
+  a Nudge button, and the card at the top of their plan has one for the task
+  it shows. The nudge they receive names the task.
 - **On a phone.** The views and the chat sit in a bar at the bottom of the
   screen, task cards show their actions as one row of icons, and the date,
   time and length boxes of the add form open on request.
