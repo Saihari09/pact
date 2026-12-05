@@ -240,6 +240,9 @@ input[type=text]:focus,input[type=number]:focus,input[type=time]:focus,input[typ
 .now.min{padding:10px 12px 10px 18px}
 .now-min{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;min-width:0}
 .now-min span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.also{border-top:2px solid rgba(41,22,0,.18);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.also-txt{display:flex;flex-direction:column;gap:5px;min-width:0}
+.also b{font:700 21px/1.15 var(--display);overflow-wrap:anywhere}
 .picknav{display:inline-flex;align-items:center;gap:6px;font:800 14px/1 var(--body);font-variant-numeric:tabular-nums}
 .now .btn.tbtn.icon{padding:0;width:44px}
 /* checklist under a task */
@@ -1377,14 +1380,25 @@ async function nudgeTask(t){
   try{await addDoc(col("nudges"),{day:today,from:me.uid,to:to,kind:"nudge",task:t.id,msg:"",at:Date.now(),reply:""});toast("Nudged "+realName(to)+" about “"+t.text.slice(0,40)+"”.");}
   catch(e){nudgedTasks.delete(t.id);renderList();renderNow();note("That nudge didn't send. Check your connection and try again.");}
 }
+// Up to two tasks can be in progress at the same time (say, laundry running while you write).
+const MAX_DOING=2;
+const tooMany=(d,t)=>t.status!=="doing"&&d.tasks.filter(x=>x.status==="doing").length>=MAX_DOING;
+// The tasks someone has in progress: the one with the focus timer first, then the one started last.
+function doingOf(uid){
+  const f=focusOf(uid);
+  return tasksOf(uid,today).filter(t=>t.status==="doing").sort((a,b)=>(f&&f.id===a.id?-1:f&&f.id===b.id?1:0)||b.startedAt-a.startedAt);
+}
 function setStatus(id,status){
   const d=myDay(today),t=d.tasks.find(x=>x.id===id);if(!t)return;
-  if(status==="doing"){d.tasks.forEach(x=>{if(x.status==="doing")x.status="todo";});t.startedAt=Date.now();}
+  if(status==="doing"){
+    if(tooMany(d,t)){toast("Two tasks are already in progress. Finish one or put one aside first.",5000);return;}
+    t.startedAt=Date.now();
+  }
   if(status==="done")t.doneAt=Date.now();
   t.status=status;lastPrompt=Date.now();selfPrompt=false;
   if(startPrompt===id)startPrompt="";
-  // The focus timer belongs to the task in progress: it stops when that task stops or another one starts.
-  if(d.focus&&(d.focus.id===id?status!=="doing":status==="doing"))d.focus=null;
+  // The focus timer belongs to one task in progress: it stops when that task stops.
+  if(d.focus&&d.focus.id===id&&status!=="doing")d.focus=null;
   if(status==="done"&&d.tasks.every(x=>x.status==="done")){celebrate();toast("Everything for today is done. Nice work.");}
   saveDay(today);
 }
@@ -1436,8 +1450,9 @@ function startFocus(id,mins){
   if(mins<1||mins>600)mins=Number(store.get("pact.pomo","25"));
   if(mins<1||mins>600)mins=25;
   if(POMO[mins])store.set("pact.pomo",String(mins));
-  if(t.status!=="doing"){d.tasks.forEach(x=>{if(x.status==="doing")x.status="todo";});t.status="doing";t.startedAt=Date.now();}
-  d.focus={id:id,kind:"focus",mins:mins,end:Date.now()+mins*60000,left:0};
+  if(tooMany(d,t)){toast("Two tasks are already in progress. Finish one or put one aside first.",5000);return;}
+  if(t.status!=="doing"){t.status="doing";t.startedAt=Date.now();}
+  d.focus={id:id,kind:"focus",mins:mins,end:Date.now()+mins*60000,left:0};   // there is one timer; starting it on another task moves it there
   lastPrompt=Date.now();selfPrompt=false;
   saveDay(today);
 }
@@ -1511,9 +1526,9 @@ function note(msg){const n=$("notice");n.textContent=msg;n.hidden=!msg;}
 function renderPeople(){
   const ids=Object.keys(members).sort((a,b)=>(a===me.uid?-1:b===me.uid?1:realName(a).localeCompare(realName(b))));
   $("people").replaceChildren(...ids.map(uid=>{
-    const ts=tasksOf(uid,today),dn=doneOf(uid,today),doing=ts.find(t=>t.status==="doing");
+    const ts=tasksOf(uid,today),dn=doneOf(uid,today),on=doingOf(uid),doing=on[0];
     const fo=focusOf(uid),live=fo&&doing&&fo.id===doing.id&&fo.end>Date.now();
-    const state=!ts.length?"No plan yet":doing?(live?(fo.kind==="break"?"On a break: ":"Focusing: "):"On: ")+doing.text:dn===ts.length?"All done":dn?"Between tasks":"Not started";
+    const state=!ts.length?"No plan yet":doing?(live?(fo.kind==="break"?"On a break: ":"Focusing: "):"On: ")+doing.text+(on.length>1?" + 1 more":""):dn===ts.length?"All done":dn?"Between tasks":"Not started";
     return h("button",{class:"pchip",type:"button","aria-pressed":uid===view?"true":"false",
       onclick:()=>{view=uid;sel=today;mode="plan";$("buddyStatus").textContent="";render();}},
       ring(ts.length?dn/ts.length:0,52,5,avatar(uid,38)),
@@ -1559,7 +1574,7 @@ const heroNudge=t=>h("button",{class:"btn",type:"button","data-hero":"nudge",dis
 function renderNow(){
   const box=$("now"),tasks=tasksOf(view,today),day=days[view+"_"+today],who=realName(view);
   const cands=ready?pickCands(view):[],at=mine()?Math.max(0,cands.findIndex(t=>t.id===pickId)):0;
-  const doing=tasks.find(t=>t.status==="doing"),next=cands[at]||null,late=next&&isMissed(next,today)?next:null,dn=doneOf(view,today);   // next = a missed task first, else the top of the to-do list
+  const on=ready?doingOf(view):[],doing=on[0]||null,also=on[1]||null,next=cands[at]||null,late=next&&isMissed(next,today)?next:null,dn=doneOf(view,today);   // next = a missed task first, else the top of the to-do list
   const txt=[],btns=[];let pomo=null;
   // My own card can be closed to one line (and opened again); the choice is remembered on this device.
   const closed=ready&&mine()&&store.get("pact.hero","")==="closed";
@@ -1567,7 +1582,7 @@ function renderNow(){
   if(closed){
     pomoEls=null;
     put(box,h("div",{class:"now-min"},
-      h("span",null,doing?"Now: "+doing.text:next?(late?"Missed: ":"Next: ")+next.text:tasks.length?"All done for today":"Nothing planned yet"),
+      h("span",null,doing?"Now: "+doing.text+(also?" + "+also.text:""):next?(late?"Missed: ":"Next: ")+next.text:tasks.length?"All done for today":"Nothing planned yet"),
       h("button",{class:"btn tbtn",type:"button","data-hero":"open",onclick:()=>{store.set("pact.hero","");renderNow();const b=$("now").querySelector('[data-hero="close"]');if(b)b.focus();}},"Show")));
     return;
   }
@@ -1630,7 +1645,17 @@ function renderNow(){
   }else if(ready&&tasks.length)dial=ring(dn/tasks.length,76,8,h("span",{"aria-label":dn+" of "+tasks.length+" done"},dn+"/"+tasks.length));
   const close=ready&&mine()?h("button",{class:"now-x",type:"button","data-hero":"close","aria-label":"Close this card",title:"Close",
     onclick:()=>{store.set("pact.hero","closed");renderNow();const b=$("now").querySelector('[data-hero="open"]');if(b)b.focus();}},ic("x",18)):null;
-  put(box,close,h("div",{class:"now-top"},h("div",{class:"now-txt"},...txt),dial),btns.length?h("div",{class:"row"},...btns):null,pomo);
+  // A second task in progress gets a line of its own under the first.
+  const alsoMin=also&&also.startedAt?Math.max(0,Math.round((Date.now()-also.startedAt)/60000)):0;
+  const second=also?h("div",{class:"also"},
+    h("div",{class:"also-txt"},h("span",{class:"label"},mine()?"Also in progress":who+" is also on"),h("b",null,also.text),
+      h("span",{class:"meta"},(also.startedAt?"Started "+hhmm(also.startedAt)+" · "+alsoMin+" min in":"In progress")+(also.mins?" · planned "+also.mins+" min":""))),
+    mine()?h("div",{class:"row"},
+      h("button",{class:"btn tbtn",type:"button","aria-label":"Done: "+also.text,onclick:()=>setStatus(also.id,"done")},ic("check",18),"Done"),
+      h("button",{class:"btn tbtn",type:"button","aria-label":"Not now: "+also.text,onclick:()=>setStatus(also.id,"todo")},"Not now"),
+      h("button",{class:"btn tbtn",type:"button","aria-label":"Move the focus timer to: "+also.text,onclick:()=>startFocus(also.id)},ic("timer",18),"Focus on this"))
+      :h("div",{class:"row"},heroNudge(also))):null;
+  put(box,close,h("div",{class:"now-top"},h("div",{class:"now-txt"},...txt),dial),btns.length?h("div",{class:"row"},...btns):null,pomo,second);
 }
 function renderDays(){
   const chips=[];
@@ -1953,7 +1978,7 @@ function renderFeed(){
 function renderBanner(){
   const b=$("banner");
   const pending=nudges.filter(n=>n.to===me.uid&&!n.reply);
-  const doing=tasksOf(me.uid,today).find(t=>t.status==="doing");
+  const doing=doingOf(me.uid)[0];
   const due=startPrompt?tasksOf(me.uid,today).find(t=>t.id===startPrompt&&t.status==="todo"):null;
   if(!due)startPrompt="";
   const lateList=missedToday(me.uid);

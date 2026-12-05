@@ -65,6 +65,11 @@ exactly what you see, look for the closest match.
   for you" with Accept and Decline; only an accepted one goes into their
   plan, tagged with who it came from. You see Waiting, Accepted or Declined
   under their list and can withdraw a suggestion.
+- **Two tasks at once.** Up to two tasks can be in progress at the same time
+  (laundry running while you write). The card at the top shows both, each
+  with Done and Not now; a third is refused until one is finished or put
+  aside. There is one focus timer: "Focus on this" moves it to the other
+  task.
 - **Checklists.** A task can carry a list of things to tick off, such as a
   grocery list under "Groceries". Add one from the task's More menu; commas
   between things add several at once ("milk, eggs, bread"), up to 30. A
