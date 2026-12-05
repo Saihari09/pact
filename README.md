@@ -56,8 +56,23 @@ exactly what you see, look for the closest match.
 - **Nudges and cheers.** Pick a person at the top, then Send a nudge or Send a
   cheer. It appears on their screen with one-tap replies: a nudge asks how it
   is going (On it, Stuck, On a break), a cheer can be thanked.
+- **Pick one thing.** The card at the top offers one task to start: a missed
+  task first, otherwise the top of the to-do list. The arrows on the card (or
+  a sideways swipe on a phone) step through the other tasks, and the cross
+  closes the card to a single line with a Show button.
+- **Suggesting a task to a buddy.** Open a buddy's plan and the add form
+  becomes "Suggest". The suggestion appears on their side under "Suggested
+  for you" with Accept and Decline; only an accepted one goes into their
+  plan, tagged with who it came from. You see Waiting, Accepted or Declined
+  under their list and can withdraw a suggestion.
+- **Nudging about one task.** On a buddy's plan, each open task for today has
+  a Nudge button. The nudge they receive names the task.
+- **On a phone.** The views and the chat sit in a bar at the bottom of the
+  screen, task cards show their actions as one row of icons, and the date,
+  time and length boxes of the add form open on request.
 - **Games hub.** The Games tab lists the games the circle plays, one button
-  each; a button opens the game in a new tab. The built-in list is the
+  each; a button opens the game in a new tab. "Invite the circle" under a game posts an invite with a Play button to the
+  chat and prompts everyone who has Pact open. The built-in list is the
   `GAMES` array near the top of the script in `index.html`. Anyone in the
   circle can add a game under "Add a game" (https links only); it is saved on
   their profile, shown to the circle with their name, and they can remove it.
@@ -76,14 +91,18 @@ exactly what you see, look for the closest match.
 - **Editing messages.** Your own chat messages, private or to the circle,
   have a pencil next to the bin. It puts the text back in the message box;
   Send saves the change and the message is marked "edited".
-- **Stuck? Ask for a call.** Under the chat, "I'm stuck · ask for a call"
-  sends a call-out to the circle with an optional note and an optional
-  Google Meet link. Everyone else gets a chime, a notification and a prompt
-  with Join on Google Meet, Reply in chat and Not now; the Join button stays
-  in the chat for two hours. Pact cannot create the meeting itself: press
-  "Start a new Google Meet", copy the meeting's address and paste it in. The
-  link is remembered on that device, so a reusable link needs pasting once.
-  Only meet.google.com links are accepted.
+- **Stuck? Ask for a call.** Under the chat, "I'm stuck" sends a call-out to
+  the circle. Everyone else gets a chime, a notification and a prompt with
+  Join on Google Meet, Reply in chat and Not now; the Join button stays in
+  the chat for two hours. Pact cannot create a Google Meet itself, so each
+  person sets up their own Meet link once ("Set up my Meet link": start a
+  new Google Meet, copy its address, paste it). After that the button reads
+  "I'm stuck · start a Meet now": one click sends the call-out and opens the
+  Meet. Only meet.google.com links are accepted.
+- **Chat: collapse and clear.** The arrow in the chat's header folds the chat
+  away (new messages are counted in the header). Clear hides the messages so
+  far on that device only; nobody else's view changes, and "Show them" brings
+  them back.
 - **Editing.** Press Edit on one of your tasks and retype it. The same
   shorthand works as when adding: `Gym 18:00 45m fri` sets the time, the
   length and the day.
@@ -121,12 +140,12 @@ exactly what you see, look for the closest match.
   copies, Ctrl/Cmd+V pastes into the day on screen, Esc leaves Select.
 - **Order of the plan.** The plan and the calendar show the same tasks, so a
   change in one appears in the other. In the plan, timed tasks come first in
-  time order and untimed ones follow. To reorder, drag a task's handle (the
-  six dots) onto another task, press the up or down arrow key on the handle,
-  or use Move up / Move down under More. Timed tasks always keep their time
-  order among themselves; untimed tasks can go anywhere, also between or
-  above timed ones. "Pick one thing" shows the task at the top of the to-do
-  list.
+  time order and untimed ones follow. To move a task, drag it: with a mouse
+  grab the card anywhere that isn't a button, with a finger grab the six dots
+  at its top right. Drop it on another task to reorder, or on a day in the row
+  of days to move it to that day. The up and down arrow keys on the six dots,
+  and Move up / Move down under More, do the same. Timed tasks always keep
+  their time order among themselves; untimed tasks can go anywhere.
 - **Dates.** Dates are links. Tap a day in the progress grid or a heading in
   the Week view to open it. "Show another day" and the add form's date box reach up to 60 days ahead.
 - **Task length and focus timer.** Pick a length when adding or editing a

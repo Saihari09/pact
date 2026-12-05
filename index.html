@@ -224,8 +224,41 @@ input[type=text]:focus,input[type=number]:focus,input[type=time]:focus,input[typ
 .task.dragging{opacity:.45}
 .task.drop-before::before,.task.drop-after::after{content:"";position:absolute;left:10px;right:10px;height:4px;border-radius:2px;background:var(--primary);pointer-events:none}
 .task.drop-before::before{top:-9px} .task.drop-after::after{bottom:-9px}
-.act.grip{margin-left:auto;color:var(--muted);cursor:grab;-webkit-user-select:none;user-select:none}
-.act.grip:active{cursor:grabbing}
+/* moving a task: a handle at the top right of the card (the whole card with a mouse) */
+.trow{display:flex;gap:8px;align-items:flex-start}
+.trow .text{flex:1;min-width:0}
+.handle{width:44px;height:44px;margin:-4px -6px 0 0;border-radius:12px;display:grid;place-items:center;color:var(--muted);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;flex:none;opacity:1}
+.handle:active{cursor:grabbing;background:var(--bg2)}
+@media (hover:hover){.handle:hover{background:var(--bg2);color:var(--ink)}.task.movable{cursor:grab}.task.movable .text,.task.movable .acts{cursor:auto}}
+.dchip.drop{outline:3px dashed var(--primary);outline-offset:2px;background:var(--amber-soft);color:var(--ink)}
+.drag-float.plan{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+/* helpers: .wide shows on larger screens, .narrow on phones */
+.narrow{display:none!important}
+/* pick one thing: step through tasks, close the card */
+.now-x{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(41,22,0,.12);color:var(--on-hero);display:grid;place-items:center;cursor:pointer;z-index:1}
+.now-x:active{transform:scale(.92)}
+.now.min{padding:10px 12px 10px 18px}
+.now-min{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;min-width:0}
+.now-min span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.picknav{display:inline-flex;align-items:center;gap:6px;font:800 14px/1 var(--body);font-variant-numeric:tabular-nums}
+.now .btn.tbtn.icon{padding:0;width:44px}
+/* suggested tasks */
+.props h2,.props h3{font:700 18px/1.2 var(--display)}
+.prop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:2px solid var(--line)}
+.prop .ptxt{display:flex;flex-direction:column;gap:2px;flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.prop .ptxt .muted{font-size:14px}
+.sentbox{margin-top:14px;display:flex;flex-direction:column}
+/* chat header: clear and collapse */
+.chat-head{display:flex;align-items:center;gap:8px}
+.chat-head .hd2{flex:1;min-width:0}
+.chat-head .linkbtn{padding:10px 6px}
+#chatToggle .ic{transition:transform var(--base) ease}
+#chatToggle.flip .ic{transform:rotate(-90deg)}
+#chatBody{display:flex;flex-direction:column;gap:6px}
+#stuckRow{gap:4px 12px}
+.tab.unread::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--warn);position:absolute;top:6px;right:22%}
+.tab{position:relative}
+.act .cnt{font-variant-numeric:tabular-nums}
 .task.done .text{text-decoration:line-through;color:var(--muted)}
 .check{width:48px;height:48px;border-radius:50%;border:3px solid var(--control);background:transparent;cursor:pointer;display:grid;place-items:center;color:transparent;padding:0;transition:transform var(--base) var(--spring),background var(--base) ease,border-color var(--base) ease}
 .check .ic{stroke-width:3}
@@ -473,6 +506,43 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
 @keyframes pulse{50%{opacity:.45}}
 .loading{animation:pulse 1.4s ease-in-out infinite}
 
+/* ---------- phones ---------- */
+@media (max-width:640px){
+  .narrow{display:revert!important}
+  .wide{display:none!important}
+  body{font-size:16px}
+  /* the three views and the chat become a bar at the bottom of the screen, as in an app */
+  #mainTabs{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;border-radius:0;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.1)}
+  #mainTabs .tab,#mainTabs .tab.narrow{display:flex!important;flex-direction:column;gap:3px;justify-content:center;align-items:center;min-height:52px;padding:4px 2px;font-size:12px;border-radius:12px}
+  #mainTabs .tab[aria-pressed="true"]{background:var(--amber-soft);color:var(--on-amber-soft);box-shadow:none}
+  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom));gap:14px}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  #chatBtn{display:none}
+  /* tighter header */
+  .top{flex-wrap:nowrap;align-items:center}
+  .top h1{font-size:24px;line-height:1.1}
+  .panel{padding:14px;gap:12px}
+  .now{padding:18px}
+  .cols{gap:14px}
+  /* typing in a box smaller than 16px makes iPhones zoom the page */
+  input,select,textarea{font-size:16px!important}
+  /* add form: the schedule boxes open on request */
+  .composer .c-when{display:none}
+  .composer.open .c-when{display:flex}
+  .composer .linkbtn{align-self:flex-start;padding:4px 0;min-height:36px;font-size:15px}
+  .c-when input,.c-when select{flex:1 1 120px}
+  /* task cards: one row of actions, icons only except Start */
+  .task{padding:10px 12px;gap:4px 10px}
+  .acts{gap:0;margin-left:-8px}
+  .act{padding:0 9px;min-width:44px;justify-content:center}
+  .act .lbl{display:none}
+  .acts.extra .act{padding:0 10px}
+  .heat{gap:4px}
+  .hc{padding:4px 1px}
+  .game-grid{grid-template-columns:1fr}
+  .cal-nav{gap:6px}
+}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -566,7 +636,7 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
         </div>
         <div class="row">
           <button class="btn small" id="chatBtn" type="button" data-ic="chat"><span id="chatBtnTxt">Chat</span></button>
-          <button class="btn small" id="inviteBtn" type="button" data-ic="link">Copy invite link</button>
+          <button class="btn small" id="inviteBtn" type="button" data-ic="link" aria-label="Copy invite link"><span class="wide">Copy invite link</span><span class="narrow">Invite</span></button>
         </div>
       </header>
       <p class="muted" id="inviteStatus" aria-live="polite" hidden></p>
@@ -576,10 +646,11 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
       <p class="notice" id="notice" hidden></p>
       <section class="banner" id="banner" hidden aria-live="assertive"></section>
 
-      <div class="tabs" role="group" aria-label="Choose a view">
+      <div class="tabs" id="mainTabs" role="group" aria-label="Choose a view">
         <button class="tab" id="tabPlan" type="button" aria-pressed="true" data-ic="check">Plan</button>
-        <button class="tab" id="tabCal" type="button" aria-pressed="false" data-ic="calendar">Circle calendar</button>
+        <button class="tab" id="tabCal" type="button" aria-pressed="false" data-ic="calendar"><span class="wide">Circle calendar</span><span class="narrow">Calendar</span></button>
         <button class="tab" id="tabGames" type="button" aria-pressed="false" data-ic="play">Games</button>
+        <button class="tab narrow" id="tabChat" type="button" data-ic="chat"><span id="tabChatTxt">Chat</span></button>
       </div>
 
       <section class="panel" id="games" aria-label="Games hub" hidden>
@@ -628,6 +699,7 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
           <section class="panel profile" id="profile" hidden></section>
           <section class="now" id="now" aria-live="polite"></section>
           <section class="panel" id="carry" hidden></section>
+          <section class="panel props" id="proposed" aria-live="polite" hidden></section>
 
           <section class="plan" aria-label="Plan">
             <div class="days" id="days" role="group" aria-label="Pick a day"></div>
@@ -646,9 +718,10 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
                 <div class="c-main">
                   <label class="sr" for="addInput">What will you do?</label>
                   <input type="text" id="addInput" maxlength="120" placeholder="What will you do?">
-                  <button class="btn primary" type="submit" data-ic="plus">Add</button>
+                  <button class="btn primary" type="submit" data-ic="plus"><span id="addBtnTxt">Add</span></button>
                 </div>
-                <div class="c-when">
+                <button class="linkbtn narrow" id="whenBtn" type="button" aria-expanded="false" aria-controls="cWhen">Set a date, time or length</button>
+                <div class="c-when" id="cWhen">
                   <span class="c-lbl" data-ic="clock">Schedule it (optional)</span>
                   <label class="sr" for="addDate">Date</label>
                   <input type="date" id="addDate">
@@ -661,6 +734,7 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
               <p class="hint" id="addHint" style="margin-top:8px" aria-live="polite">Leave the time empty for a task you can do any time. You can also just type it: <em>Call the bank 14:30 20m fri</em>.</p>
             </div>
             <ul id="list" aria-label="Commitments for the selected day"></ul>
+            <div class="props sentbox" id="sent" hidden></div>
           </section>
         </div>
 
@@ -741,7 +815,12 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
           </section>
 
           <section class="panel" id="chatPanel">
-            <h2 class="hd2"><span class="hic" data-ic="chat"></span><span>Circle chat</span></h2>
+            <div class="chat-head">
+              <h2 class="hd2"><span class="hic" data-ic="chat"></span><span id="chatTitle">Circle chat</span></h2>
+              <button class="linkbtn" id="chatClear" type="button">Clear</button>
+              <button class="iconbtn" id="chatToggle" type="button" aria-expanded="true" aria-controls="chatBody" aria-label="Collapse the chat" data-ic="down"></button>
+            </div>
+            <div id="chatBody">
             <div class="chips" id="chatWho" role="group" aria-label="Who to talk to" hidden></div>
             <div class="chat" id="chatLog" role="log" aria-label="Chat messages" tabindex="0"></div>
             <p class="editing" id="chatEditing" hidden><span>Editing your message.</span> <button class="linkbtn" id="chatEditCancel" type="button">Cancel</button></p>
@@ -750,20 +829,24 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
               <input type="text" id="chatInput" maxlength="140" placeholder="Say something to the circle">
               <button class="btn small primary" type="submit">Send</button>
             </form>
-            <button class="btn small stuck" id="stuckBtn" type="button" aria-expanded="false" aria-controls="stuckForm" data-ic="users">I'm stuck · ask for a call</button>
+            <div class="row" id="stuckRow">
+              <button class="btn small stuck" id="stuckBtn" type="button" data-ic="users"><span id="stuckBtnTxt">I'm stuck · ask for a call</span></button>
+              <button class="linkbtn" id="stuckMore" type="button" aria-expanded="false" aria-controls="stuckForm">Add a note or change the link</button>
+            </div>
             <form class="stack stuckform" id="stuckForm" autocomplete="off" hidden>
               <div class="field"><label for="stuckMsg">What are you stuck on? (optional)</label>
               <input type="text" id="stuckMsg" maxlength="140" placeholder="Can't get started on the report"></div>
               <div class="field"><label for="stuckLink">Google Meet link (optional)</label>
               <input type="url" id="stuckLink" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://meet.google.com/abc-defg-hij">
-              <p class="hint">No link yet? <a href="https://meet.google.com/new" target="_blank" rel="noopener">Start a new Google Meet</a> (opens in a new tab), copy its address and paste it here. The link is remembered on this device for next time.</p></div>
+              <p class="hint">First time: <a href="https://meet.google.com/new" target="_blank" rel="noopener">start a new Google Meet</a> (opens in a new tab), copy its address and paste it here. Pact keeps it as your own Meet link, and from then on the button above opens it and calls the circle in one click.</p></div>
               <div class="row">
-                <button class="btn small primary" type="submit">Send to the circle</button>
+                <button class="btn small primary" type="submit">Send and open the Meet</button>
                 <button class="btn small" id="stuckCancel" type="button">Cancel</button>
               </div>
               <p class="muted" id="stuckStatus" aria-live="polite"></p>
             </form>
             <p class="hint" id="chatHint">Everyone in the circle sees this. Messages are up to 140 characters and are kept for about four weeks.</p>
+            </div>
           </section>
 
           <section class="panel">
@@ -822,6 +905,7 @@ const SVGNS="http://www.w3.org/2000/svg";
 const ICONS={
   check:"M5 12.5l4.5 4.5L19 7.5",
   plus:"M12 5v14M5 12h14",
+  x:"M6 6l12 12M18 6L6 18",
   flame:"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z",
   bell:"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0",
   heart:"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z",
@@ -909,6 +993,8 @@ let edit=null;               // {id, day} of the task being edited
 const openThreads=new Set(); // "ownerUid|taskId" of comment threads that are open
 const drafts={};             // text typed into edit and comment boxes, kept across re-renders
 let lastCommentSeen=Date.now();
+let props=[],lastPropSeen=Date.now();   // tasks suggested from one member to another, waiting or answered
+const nudgedTasks=new Set();           // buddy tasks I have nudged about in this visit
 let chat=[],lastChatSeen=Date.now();   // circle chat, oldest first: messages and "I'm stuck" call-outs
 const callDone=new Set();             // call-outs I have answered or put aside
 // Private messages between two members live in their own collection ("dms"), which only those two can read.
@@ -919,6 +1005,7 @@ let ready=false,unsubs=[];
 const q={};
 let selfPrompt=false,lastPrompt=Date.now(),lastNudgeSeen=Date.now(),freshBanner=false,audio=null,toastTimer=0;
 let planDrag=null;   // the plan task being dragged to a new place: {id,status}
+let pickId="";       // the task "Pick one thing" is showing, when I have stepped away from the first offer
 let startKind="start";   // what the prompt for startPrompt says: "start" (its time has come) or "missed"
 let muted=false,shownMissed=0;   // a sound was wanted but the browser blocked it; missed tasks in the list as drawn
 let startPrompt="",startSnooze=null,swReg=null;   // task id whose start time has come; a snoozed one; the service worker (for notifications)
@@ -956,6 +1043,7 @@ function cleanMember(d){
     goal:String(x.goal||"").replace(/\s+/g," ").trim().slice(0,80),
     areas:Array.isArray(x.areas)?AREAS.filter(a=>x.areas.includes(a)).slice(0,4):[],
     style:STYLES[x.style]?x.style:"",
+    meet:MEET.test(String(x.meet||""))?String(x.meet):"",   // this person's own reusable Google Meet link
     games:Array.isArray(x.games)?x.games.filter(g=>g&&typeof g==="object").map(g=>({name:String(g.name||"").replace(/\s+/g," ").trim().slice(0,30),url:safeUrl(g.url)})).filter(g=>g.url).slice(0,20):[],
     joinedAt:Number(x.joinedAt)||0};
 }
@@ -1014,6 +1102,7 @@ function cleanDay(raw,id){
     mins:Number(t.mins)>0?Math.min(600,Math.round(Number(t.mins))):0,
     status:["todo","doing","done"].includes(t.status)?t.status:"todo",
     startedAt:Number(t.startedAt)||0,doneAt:Number(t.doneAt)||0,
+    by:String(t.by||"").slice(0,40),   // uid of the buddy who suggested it, if any
     pomos:Math.min(99,Math.max(0,Math.round(Number(t.pomos)||0)))
   })):[];
   // focus = the running focus timer: which task, focus or break, its length, when it ends (0 while paused)
@@ -1114,6 +1203,62 @@ function addTask(raw,len,dateK,timeV){
   $("addHint").textContent=(key===sel?"Added":"Added to "+dayWords(key))+(p.time?" at "+p.time:"")+".";
   saveDay(key);
 }
+/* Suggesting a task to a buddy. It is only a proposal: it goes into their plan if they accept it. Proposals travel
+   in the nudges collection (kind "task"), which lets the receiver, and only the receiver, answer. */
+async function suggestTask(raw,len,dateK,timeV){
+  const to=view,p=parseTask(raw);if(!p.text||to===me.uid)return;
+  if(!p.mins)p.mins=Math.min(600,Math.max(0,Number(len)||0));
+  if(!p.time&&/^\d\d:\d\d$/.test(timeV||""))p.time=timeV;
+  const boxDay=/^\d{4}-\d\d-\d\d$/.test(dateK||"")&&dayDiff(dateK)>=0&&dayDiff(dateK)<=AHEAD?dateK:"";
+  let day=p.day||boxDay||sel;if(dayDiff(day)<0)day=today;
+  if(props.filter(x=>x.from===me.uid&&x.to===to&&!x.reply).length>=10){$("addHint").textContent=realName(to)+" already has 10 suggestions from you waiting.";return;}
+  try{
+    await addDoc(col("nudges"),{day:day,from:me.uid,to:to,kind:"task",msg:p.text.slice(0,120),time:p.time,mins:p.mins,at:Date.now(),reply:""});
+    $("addHint").textContent="Suggested to "+realName(to)+" for "+dayWords(day)+(p.time?" at "+p.time:"")+". It goes into their plan if they accept.";
+  }catch(e){note("That suggestion didn't send. Check your connection and try again.");}
+}
+async function answerProp(p,yes){
+  if(yes){
+    const key=dayDiff(p.day)<0?today:p.day,d=myDay(key);
+    if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return;}
+    const t={id:Math.random().toString(36).slice(2,10),text:p.msg,time:p.time,mins:p.mins,status:"todo",startedAt:0,doneAt:0,by:p.from,pomos:0};
+    d.tasks.push(t);placeTimed(d,t);saveDay(key);
+    toast("Added to your plan for "+dayWords(key)+".");
+  }
+  try{await updateDoc(ref("nudges",p.id),{reply:yes?"yes":"no",repliedAt:Date.now()});}catch(e){note("Couldn't send your answer. Try again.");}
+}
+const propWhen=p=>[dayWords(p.day).replace(/^./,c=>c.toUpperCase()),p.time,p.mins?p.mins+" min":""].filter(Boolean).join(" · ");
+// "Suggested for you": what buddies proposed and I have not answered yet.
+function renderProps(){
+  const box=$("proposed"),list=props.filter(p=>p.to===me.uid&&!p.reply&&dayDiff(p.day)>=0&&members[p.from]);
+  if(!ready||!mine()||!list.length){box.hidden=true;return;}
+  put(box,h("h2",null,list.length===1?"1 task suggested for you":list.length+" tasks suggested for you"),
+    ...list.map(p=>h("div",{class:"prop"},avatar(p.from,32),
+      h("div",{class:"ptxt"},h("b",null,p.msg),h("span",{class:"muted"},realName(p.from)+" suggests it · "+propWhen(p))),
+      h("div",{class:"row"},
+        h("button",{class:"btn small primary",type:"button","aria-label":"Accept: "+p.msg,onclick:e=>{e.target.disabled=true;answerProp(p,true);}},"Accept"),
+        h("button",{class:"btn small",type:"button","aria-label":"Decline: "+p.msg,onclick:e=>{e.target.disabled=true;answerProp(p,false);}},"Decline")))));
+  box.hidden=false;
+}
+// On a buddy's plan: what I suggested to them and how they answered.
+function renderSent(){
+  const box=$("sent"),list=props.filter(p=>p.from===me.uid&&p.to===view).sort((a,b)=>b.at-a.at).slice(0,12);
+  if(!ready||mine()||!list.length){box.hidden=true;return;}
+  put(box,h("h3",null,"Your suggestions to "+realName(view)),
+    ...list.map(p=>h("div",{class:"prop"},
+      h("div",{class:"ptxt"},h("b",null,p.msg),h("span",{class:"muted"},propWhen(p))),
+      h("span",{class:"pill "+(p.reply==="yes"?"done":p.reply==="no"?"missed":"")},p.reply==="yes"?"Accepted":p.reply==="no"?"Declined":p.reply?"Seen":"Waiting"),
+      h("button",{class:"act icon danger",type:"button","aria-label":(p.reply?"Clear: ":"Withdraw: ")+p.msg,title:p.reply?"Clear":"Withdraw",
+        onclick:async()=>{try{await deleteDoc(ref("nudges",p.id));}catch(e){note("Couldn't remove that. Try again.");}}},ic("trash",16)))));
+  box.hidden=false;
+}
+// A nudge about one particular task on a buddy's plan.
+async function nudgeTask(t){
+  const to=view;if(to===me.uid||nudgedTasks.has(t.id))return;
+  nudgedTasks.add(t.id);renderList();
+  try{await addDoc(col("nudges"),{day:today,from:me.uid,to:to,kind:"nudge",task:t.id,msg:"",at:Date.now(),reply:""});toast("Nudged "+realName(to)+" about “"+t.text.slice(0,40)+"”.");}
+  catch(e){nudgedTasks.delete(t.id);renderList();note("That nudge didn't send. Check your connection and try again.");}
+}
 function setStatus(id,status){
   const d=myDay(today),t=d.tasks.find(x=>x.id===id);if(!t)return;
   if(status==="doing"){d.tasks.forEach(x=>{if(x.status==="doing")x.status="todo";});t.startedAt=Date.now();}
@@ -1132,7 +1277,7 @@ function moveTasks(from,to,ids){
   if(b.tasks.length+moving.length>30){note(dayName(to,true)+" is full. Remove something there first.");return;}
   a.tasks=a.tasks.filter(t=>!ids.includes(t.id));
   if(a.focus&&ids.includes(a.focus.id))a.focus=null;
-  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
+  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
   saveDay(from);saveDay(to);
 }
 // Reordering inside one day: put task `id` just before or after task `targetId`.
@@ -1277,10 +1422,34 @@ function renderProfile(){
       m.areas.length?h("span",{class:"badges"},...m.areas.map(a=>h("span",{class:"badge"},a))):null));
   box.hidden=false;
 }
+// What "Pick one thing" can offer, in order: missed tasks first (earliest first), then the to-do list from the top.
+function pickCands(uid){
+  const late=missedToday(uid),rest=shown(tasksOf(uid,today)).filter(t=>t.status==="todo"&&!late.includes(t));
+  return late.concat(rest);
+}
+// Step through the offers with the arrows on the card, or by swiping it sideways.
+function pickStep(d){
+  if(!ready||!mine()||tasksOf(me.uid,today).some(t=>t.status==="doing"))return;
+  const c=pickCands(me.uid);if(c.length<2)return;
+  let i=c.findIndex(t=>t.id===pickId);if(i<0)i=0;
+  pickId=c[(i+d+c.length)%c.length].id;renderNow();
+  const b=$("now").querySelector('[data-pick="'+(d<0?"prev":"next")+'"]');if(b)b.focus();
+}
 function renderNow(){
   const box=$("now"),tasks=tasksOf(view,today),day=days[view+"_"+today],who=realName(view);
-  const doing=tasks.find(t=>t.status==="doing"),late=ready?missedToday(view)[0]:null,next=late||shown(tasks).find(t=>t.status==="todo"),dn=doneOf(view,today);   // next = a missed task first, else the top of the to-do list
+  const cands=ready?pickCands(view):[],at=mine()?Math.max(0,cands.findIndex(t=>t.id===pickId)):0;
+  const doing=tasks.find(t=>t.status==="doing"),next=cands[at]||null,late=next&&isMissed(next,today)?next:null,dn=doneOf(view,today);   // next = a missed task first, else the top of the to-do list
   const txt=[],btns=[];let pomo=null;
+  // My own card can be closed to one line (and opened again); the choice is remembered on this device.
+  const closed=ready&&mine()&&store.get("pact.hero","")==="closed";
+  box.classList.toggle("min",closed);
+  if(closed){
+    pomoEls=null;
+    put(box,h("div",{class:"now-min"},
+      h("span",null,doing?"Now: "+doing.text:next?(late?"Missed: ":"Next: ")+next.text:tasks.length?"All done for today":"Nothing planned yet"),
+      h("button",{class:"btn tbtn",type:"button","data-hero":"open",onclick:()=>{store.set("pact.hero","");renderNow();const b=$("now").querySelector('[data-hero="close"]');if(b)b.focus();}},"Show")));
+    return;
+  }
   const f=ready&&doing?focusOf(view):null,timing=f&&f.id===doing.id&&(f.end===0||f.end>Date.now()||mine());
   pomoEls=null;
   if(!ready){txt.push(h("span",{class:"label"},"Now"),h("span",{class:"what loading"},"Loading today…"));}
@@ -1310,7 +1479,13 @@ function renderNow(){
   }else if(next){
     txt.push(h("span",{class:"label"},late?(mine()?"Missed · do this first":who+" missed this"):mine()?"Pick one thing":who+" hasn't started this yet"),h("span",{class:"what"},next.text));
     if(next.time||next.mins)txt.push(h("span",{class:"meta"},[next.time&&(late?"Was set for ":"Set for ")+next.time,next.mins&&next.mins+" min"].filter(Boolean).join(" · ")));
-    if(mine())btns.push(h("button",{class:"btn",type:"button",onclick:()=>setStatus(next.id,"doing")},ic("play",20),"Start this now"));
+    if(mine()){
+      btns.push(h("button",{class:"btn",type:"button",onclick:()=>setStatus(next.id,"doing")},ic("play",20),"Start this now"));
+      if(cands.length>1)btns.push(h("span",{class:"picknav",role:"group","aria-label":"Other tasks to pick"},
+        h("button",{class:"btn tbtn icon",type:"button","data-pick":"prev","aria-label":"Previous task",onclick:()=>pickStep(-1)},ic("left",20)),
+        h("span",{"aria-live":"polite"},(at+1)+" of "+cands.length),
+        h("button",{class:"btn tbtn icon",type:"button","data-pick":"next","aria-label":"Next task",onclick:()=>pickStep(1)},ic("right",20))));
+    }
     else txt.push(h("span",{class:"meta"},"Nothing is marked as in progress. A nudge might help."));
   }else if(tasks.length){
     txt.push(h("span",{class:"label"},"All done"),h("span",{class:"what"},mine()?"Everything for today is finished.":who+" finished everything for today."));
@@ -1327,13 +1502,15 @@ function renderNow(){
     const fg=dial.querySelector(".ring-fg");
     pomoEls={uid:view,time:time,fg:fg,c:Number(fg.getAttribute("stroke-dasharray"))};
   }else if(ready&&tasks.length)dial=ring(dn/tasks.length,76,8,h("span",{"aria-label":dn+" of "+tasks.length+" done"},dn+"/"+tasks.length));
-  put(box,h("div",{class:"now-top"},h("div",{class:"now-txt"},...txt),dial),btns.length?h("div",{class:"row"},...btns):null,pomo);
+  const close=ready&&mine()?h("button",{class:"now-x",type:"button","data-hero":"close","aria-label":"Close this card",title:"Close",
+    onclick:()=>{store.set("pact.hero","closed");renderNow();const b=$("now").querySelector('[data-hero="open"]');if(b)b.focus();}},ic("x",18)):null;
+  put(box,close,h("div",{class:"now-top"},h("div",{class:"now-txt"},...txt),dial),btns.length?h("div",{class:"row"},...btns):null,pomo);
 }
 function renderDays(){
   const chips=[];
   for(let i=0;i<=HORIZON;i++){
     const k=shift(today,i),d=keyDate(k),ts=tasksOf(view,k),open=ts.filter(t=>t.status!=="done").length;
-    chips.push(h("button",{class:"dchip",type:"button","aria-pressed":k===sel?"true":"false",
+    chips.push(h("button",{class:"dchip",type:"button","data-day":k,"aria-pressed":k===sel?"true":"false",
       "aria-label":dayName(k,true)+", "+(ts.length?open+" open of "+ts.length:"nothing planned"),
       onclick:()=>{sel=k;$("addHint").textContent="";render();}},
       h("span",null,i===0?"Today":d.toLocaleDateString(undefined,{weekday:"short"})),
@@ -1349,10 +1526,55 @@ function renderDays(){
   if(document.activeElement!==$("goDate"))$("goDate").value=sel;
   if(addDateFor!==sel){addDateFor=sel;$("addDate").value=sel;}   // follow the day on screen, but keep a date the user picked
   $("dayTitle").textContent=(mine()?"":realName(view)+" · ")+dayName(sel,true);
-  $("addInput").placeholder=sel===today?"What will you do today?":"What will you do on "+dayName(sel,dayDiff(sel)>6)+"?";
+  $("addInput").placeholder=!mine()?"Suggest a task for "+realName(view):sel===today?"What will you do today?":"What will you do on "+dayName(sel,dayDiff(sel)>6)+"?";
 }
 const refocus=(what,id)=>{const b=$("list").querySelector('[data-'+what+'="'+id+'"]');if(b)b.focus();};
+/* Moving a task in the plan by dragging. With a mouse, grab the card anywhere that isn't a button; with a finger,
+   grab its handle (the six dots), so swiping over the list still scrolls. Drop it on another task of the same
+   group to reorder, or on a day in the row of days to move it to that day. */
+function planDragStart(ev,li,t){
+  if(ev.button)return;
+  const onHandle=!!ev.target.closest(".handle");
+  if(ev.pointerType!=="mouse"&&!onHandle)return;
+  if(!onHandle&&ev.target.closest("button,a,input,select,textarea,label,form,.thread,.acts"))return;
+  const x0=ev.clientX,y0=ev.clientY;let live=false,tag=null,target=null;
+  const clear=()=>{$("list").querySelectorAll(".drop-before,.drop-after").forEach(x=>x.classList.remove("drop-before","drop-after"));
+    $("days").querySelectorAll(".dchip.drop").forEach(x=>x.classList.remove("drop"));};
+  const move=e=>{
+    if(!live){
+      if(Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0)<6)return;
+      live=true;planDrag={id:t.id,status:t.status};li.classList.add("dragging");document.body.classList.add("dragging-cal");
+      tag=h("div",{class:"drag-float plan"},t.text);document.body.append(tag);
+    }
+    e.preventDefault();try{getSelection().removeAllRanges();}catch(x){}
+    if(e.clientY<90)scrollBy(0,-16);else if(e.clientY>innerHeight-90)scrollBy(0,16);
+    tag.style.left=Math.min(innerWidth-180,e.clientX+14)+"px";tag.style.top=(e.clientY+14)+"px";
+    clear();target=null;
+    const over=document.elementFromPoint(e.clientX,e.clientY),chip=over&&over.closest(".dchip[data-day]");
+    if(chip){if(chip.dataset.day!==sel){chip.classList.add("drop");target={day:chip.dataset.day};}return;}
+    // The nearest task of the same group, even when the pointer is in the gap between two cards.
+    const box=$("list").getBoundingClientRect();
+    if(e.clientX<box.left-40||e.clientX>box.right+40||e.clientY<box.top-60||e.clientY>box.bottom+60)return;
+    let best=null,gap=1e9;
+    $("list").querySelectorAll('li.task[data-status="'+t.status+'"]').forEach(row=>{
+      if(row===li)return;const r=row.getBoundingClientRect(),d=Math.abs(e.clientY-(r.top+r.height/2));
+      if(d<gap){gap=d;best={row,after:e.clientY>r.top+r.height/2};}});
+    if(best){best.row.classList.add(best.after?"drop-after":"drop-before");target={id:best.row.dataset.id,after:best.after};}
+  };
+  const stop=e=>{
+    removeEventListener("pointermove",move);removeEventListener("pointerup",stop);removeEventListener("pointercancel",stop);
+    if(!live)return;
+    planDrag=null;li.classList.remove("dragging");document.body.classList.remove("dragging-cal");if(tag)tag.remove();clear();
+    if(e.type==="pointerup"&&target){
+      if(target.day){const before=tasksOf(me.uid,target.day).length;moveTasks(sel,target.day,[t.id]);if(tasksOf(me.uid,target.day).length>before)toast("Moved to "+dayWords(target.day)+".");}
+      else moveTask(sel,t.id,target.id,target.after);
+    }
+    renderList();
+  };
+  addEventListener("pointermove",move,{passive:false});addEventListener("pointerup",stop);addEventListener("pointercancel",stop);
+}
 function renderList(){
+  if(planDrag)return;   // not while a card is being dragged; the drop redraws
   const tasks=tasksOf(view,sel),isToday=sel===today,own=mine();
   const sorted=shown(tasks);
   const groupSize={};sorted.forEach(t=>{groupSize[t.status]=(groupSize[t.status]||0)+1;});
@@ -1365,7 +1587,8 @@ function renderList(){
       h("span",{class:"pill "+(missed?"missed":t.status)},missed?"Missed":t.status==="doing"?"In progress":done?"Done"+(t.doneAt?" "+hhmm(t.doneAt):""):isToday?"To do":"Planned"),
       t.time&&h("span",{class:"tag"},ic("clock",15),t.time),
       t.mins?h("span",{class:"tag"},t.mins+" min"):null,
-      t.pomos?h("span",{class:"tag"},ic("timer",15),t.pomos+(t.pomos===1?" focus block":" focus blocks")):null);
+      t.pomos?h("span",{class:"tag"},ic("timer",15),t.pomos+(t.pomos===1?" focus block":" focus blocks")):null,
+      t.by&&members[t.by]?h("span",{class:"tag"},ic("users",15),"from "+nm(t.by).replace(/^You$/,"you")):null);
     const key=view+"|"+t.id,cs=comments[key]||[],open=openThreads.has(key);
     if(own&&edit&&edit.id===t.id&&edit.day===sel){
       const ek="e:"+t.id,inp=h("input",{type:"text",id:"edit-"+t.id,"data-key":ek,maxlength:"120",oninput:e=>{drafts[ek]=e.target.value;}});
@@ -1382,20 +1605,21 @@ function renderList(){
     const more=own&&openMore.has(t.id);
     // Reordering: drag the handle onto another task, or use the arrow keys on it, or Move up / Move down under More.
     const movable=own&&groupSize[t.status]>1;
-    const grip=movable?h("span",{class:"act icon grip",role:"button",tabindex:"0",draggable:"true","data-grip":t.id,title:"Drag to reorder",
-      "aria-label":"Move: "+t.text+". Drag it, or press the up or down arrow key.",
+    const grip=own?h("span",{class:"grab handle",role:"button",tabindex:"0","data-grip":t.id,title:"Drag to move",
+      "aria-label":"Move: "+t.text+". Drag it onto another task or onto a day, or press the up or down arrow key.",
       onkeydown:e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();moveBy(sel,t.id,e.key==="ArrowUp"?-1:1);refocus("grip",t.id);}},ic("grip",20)):null;
     const acts=h("div",{class:"acts"},
       own&&isToday&&t.status==="todo"&&h("button",{class:"act",type:"button",onclick:()=>setStatus(t.id,"doing")},ic("play",16),"Start"),
       own&&isToday&&!done&&!(focusOf(me.uid)&&focusOf(me.uid).id===t.id)&&h("button",{class:"act",type:"button","aria-label":"Start a focus timer on: "+t.text,
-        onclick:()=>{startFocus(t.id);$("now").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}},ic("timer",16),"Focus"),
-      own&&h("button",{class:"act",type:"button","data-edit":t.id,"aria-label":"Edit: "+t.text,onclick:()=>startEdit(t)},ic("edit",16),"Edit"),
-      h("button",{class:"act",type:"button","aria-expanded":open?"true":"false",
+        onclick:()=>{startFocus(t.id);$("now").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}},ic("timer",16),h("span",{class:"lbl"},"Focus")),
+      !own&&isToday&&!done&&h("button",{class:"act",type:"button",disabled:nudgedTasks.has(t.id)?true:null,"aria-label":"Nudge "+realName(view)+" about: "+t.text,
+        onclick:()=>nudgeTask(t)},ic("bell",16),nudgedTasks.has(t.id)?"Nudged":"Nudge"),
+      own&&h("button",{class:"act",type:"button","data-edit":t.id,"aria-label":"Edit: "+t.text,onclick:()=>startEdit(t)},ic("edit",16),h("span",{class:"lbl"},"Edit")),
+      h("button",{class:"act",type:"button","aria-expanded":open?"true":"false","aria-label":(cs.length?cs.length+(cs.length===1?" comment":" comments")+" on: ":"Comment on: ")+t.text,
         onclick:()=>{if(open)openThreads.delete(key);else openThreads.add(key);renderList();if(!open){const i=$("list").querySelector('[data-key="c:'+key+'"]');if(i)i.focus();}}},
-        ic("chat",16),cs.length?cs.length+(cs.length===1?" comment":" comments"):"Comment"),
+        ic("chat",16),cs.length?h("span",{class:"cnt"},String(cs.length)):null,h("span",{class:"lbl"},cs.length?(cs.length===1?" comment":" comments"):"Comment")),
       own&&h("button",{class:"act",type:"button","data-more":t.id,"aria-expanded":more?"true":"false","aria-label":"More actions for: "+t.text,
-        onclick:()=>{if(more)openMore.delete(t.id);else openMore.add(t.id);renderList();const b=$("list").querySelector('[data-more="'+t.id+'"]');if(b)b.focus();}},ic("dots",16),"More"),
-      movable&&grip);
+        onclick:()=>{if(more)openMore.delete(t.id);else openMore.add(t.id);renderList();const b=$("list").querySelector('[data-more="'+t.id+'"]');if(b)b.focus();}},ic("dots",16),h("span",{class:"lbl"},"More")));
     const extra=more?h("div",{class:"acts extra"},
       movable&&h("button",{class:"act",type:"button","data-up":t.id,onclick:()=>{moveBy(sel,t.id,-1);refocus("up",t.id);}},"Move up"),
       movable&&h("button",{class:"act",type:"button","data-down":t.id,onclick:()=>{moveBy(sel,t.id,1);refocus("down",t.id);}},"Move down"),
@@ -1416,21 +1640,9 @@ function renderList(){
           h("label",{class:"sr",for:"cmt-"+t.id},"Comment on "+t.text),inp,
           h("button",{class:"btn small primary",type:"submit"},"Send")));
     }
-    const li=h("li",{class:"task "+t.status+(missed?" missed":"")},check,h("div",{class:"body"},h("span",{class:"text"},t.text),meta,acts,extra),thread);
-    if(grip){
-      grip.addEventListener("dragstart",ev=>{planDrag={id:t.id,status:t.status};ev.dataTransfer.effectAllowed="move";
-        try{ev.dataTransfer.setData("text/plain",t.text);ev.dataTransfer.setDragImage(li,24,24);}catch(x){}
-        setTimeout(()=>li.classList.add("dragging"),0);});
-      grip.addEventListener("dragend",()=>{planDrag=null;$("list").querySelectorAll(".dragging,.drop-before,.drop-after").forEach(x=>x.classList.remove("dragging","drop-before","drop-after"));});
-    }
-    if(own){
-      // A task can be dropped on another task in the same group: on its top half to go before it, bottom half to go after.
-      const half=ev=>{const r=li.getBoundingClientRect();return ev.clientY>r.top+r.height/2;};
-      const ok=()=>planDrag&&planDrag.id!==t.id&&planDrag.status===t.status;
-      li.addEventListener("dragover",ev=>{if(!ok())return;ev.preventDefault();ev.dataTransfer.dropEffect="move";const a=half(ev);li.classList.toggle("drop-after",a);li.classList.toggle("drop-before",!a);});
-      li.addEventListener("dragleave",ev=>{if(!li.contains(ev.relatedTarget))li.classList.remove("drop-before","drop-after");});
-      li.addEventListener("drop",ev=>{if(!ok())return;ev.preventDefault();const id=planDrag.id,a=half(ev);planDrag=null;moveTask(sel,id,t.id,a);});
-    }
+    const li=h("li",{class:"task "+t.status+(missed?" missed":"")+(own?" movable":""),"data-id":t.id,"data-status":t.status},check,
+      h("div",{class:"body"},h("div",{class:"trow"},h("span",{class:"text"},t.text),grip),meta,acts,extra),thread);
+    if(own)li.addEventListener("pointerdown",ev=>planDragStart(ev,li,t));
     return li;
   });
   if(!items.length&&ready){
@@ -1573,7 +1785,7 @@ function renderFeed(){
   if(!list.length){feed.replaceChildren(h("li",{class:"muted"},"No nudges or cheers yet today."));return;}
   feed.replaceChildren(...list.map(n=>h("li",{class:n.kind},
     h("span",{class:"dot"},ic(n.kind==="cheer"?"heart":"bell",16)),
-    h("span",null,h("time",null,hhmm(n.at))," "+nm(n.from)+(n.kind==="cheer"?" sent a cheer":" sent a nudge"),
+    h("span",null,h("time",null,hhmm(n.at))," "+nm(n.from)+(n.kind==="cheer"?" sent a cheer":" sent a nudge")+(n.task&&findTask(view,n.task)?" about “"+findTask(view,n.task).text.slice(0,40)+"”":""),
       n.msg?": “"+n.msg+"”":null,
       n.reply&&REPLIES[n.reply]?h("span",{class:"reply"}," → "+REPLIES[n.reply]):null))));
 }
@@ -1588,21 +1800,23 @@ function renderBanner(){
   const quiet=()=>muted&&audio?h("span",{class:"quiet"},"No sound: the browser blocks it until you click or tap this page once."):null;
   b.classList.remove("missed");
   // A buddy who is stuck and asks for a call comes before everything else, for half an hour.
-  const call=chat.slice().reverse().find(m=>m.kind==="call"&&m.from!==me.uid&&Date.now()-m.at<30*60000&&!callDone.has(m.id));
-  document.title=call?"Call? · Pact":pending.length?"("+pending.length+") "+(pending[0].kind==="cheer"?"Cheer!":"Nudge!")+" · Pact":"Pact · Pair & Act";
+  const call=chat.slice().reverse().find(m=>(m.kind==="call"||m.kind==="game")&&m.from!==me.uid&&Date.now()-m.at<30*60000&&!callDone.has(m.id));
+  const play=call&&call.kind==="game";
+  document.title=call?(play?"Play? · Pact":"Call? · Pact"):pending.length?"("+pending.length+") "+(pending[0].kind==="cheer"?"Cheer!":"Nudge!")+" · Pact":"Pact · Pair & Act";
   if(call){
     b.classList.remove("cheer");
     const close=()=>{callDone.add(call.id);renderBanner();};
-    put(b,h("strong",null,ic("users",24),h("span",null,realName(call.from)+" is stuck and asks for a quick call."+(call.msg?" “"+call.msg+"”":""))),
+    put(b,h("strong",null,ic(play?"play":"users",24),h("span",null,play?realName(call.from)+" invites you to play "+call.msg+".":realName(call.from)+" is stuck and asks for a quick call."+(call.msg?" “"+call.msg+"”":""))),
       quiet(),
       h("div",{class:"row"},
-        call.link?h("a",{class:"btn",href:call.link,target:"_blank",rel:"noopener",onclick:()=>setTimeout(close,0)},"Join on Google Meet"):null,
+        play&&isHubLink(call.link)?h("a",{class:"btn",href:call.link,target:"_blank",rel:"noopener noreferrer",onclick:()=>setTimeout(close,0)},"Play "+call.msg):null,
+        !play&&call.link?h("a",{class:"btn",href:call.link,target:"_blank",rel:"noopener",onclick:()=>setTimeout(close,0)},"Join on Google Meet"):null,
         h("button",{class:"btn",type:"button",onclick:()=>{close();openChat("all");}},"Reply in chat"),
         h("button",{class:"btn",type:"button",onclick:close},"Not now")));
     b.hidden=false;
   }else if(pending.length){
     // A nudge asks "how is it going?", a cheer just needs a thank-you, so each kind has its own replies.
-    const n=pending[0],cheer=n.kind==="cheer",set=cheer?CHEER_REPLIES:NUDGE_REPLIES;
+    const n=pending[0],cheer=n.kind==="cheer",set=cheer?CHEER_REPLIES:NUDGE_REPLIES,about=n.task?findTask(me.uid,n.task):null;
     const same=pending.filter(p=>p.kind===n.kind);
     const answer=code=>async()=>{
       b.querySelectorAll("button").forEach(x=>x.disabled=true);
@@ -1610,7 +1824,7 @@ function renderBanner(){
       lastPrompt=Date.now();if(!cheer)saveDay(today);
     };
     put(b,
-      h("strong",null,ic(cheer?"heart":"bell",24),h("span",null,(cheer?realName(n.from)+" is cheering you on.":toneOf(me.uid).nudge(realName(n.from)))+(n.msg?" “"+n.msg+"”":""))),
+      h("strong",null,ic(cheer?"heart":"bell",24),h("span",null,(cheer?realName(n.from)+" is cheering you on.":toneOf(me.uid).nudge(realName(n.from)))+(about?" About: "+about.text+".":"")+(n.msg?" “"+n.msg+"”":""))),
       pending.length>1?h("span",null,"+"+(pending.length-1)+" more waiting"):null,
       h("div",{class:"row"},...Object.keys(set).map(c=>h("button",{class:"btn",type:"button",onclick:answer(c)},set[c]))));
     b.classList.toggle("cheer",cheer);
@@ -2018,6 +2232,15 @@ function renderCalWeek(){
   }
   $("calGrid").replaceChildren(...cols);
 }
+const invited=new Set();   // games I invited the circle to in the last minute
+const isHubLink=url=>!!url&&(GAMES.some(g=>g[1]===url)||Object.keys(members).some(u=>(members[u].games||[]).some(g=>g.url===url)));
+async function inviteGame(g){
+  if(invited.has(g.url))return;
+  invited.add(g.url);setTimeout(()=>{invited.delete(g.url);if(mode==="games")renderGames();},60000);renderGames();
+  try{await addDoc(col("nudges"),{day:today,from:me.uid,to:"all",kind:"game",msg:g.name.slice(0,30),link:g.url,at:Date.now(),reply:""});
+    toast("Invite sent. Your buddies see “Play "+g.name+"” in the chat.",5000);}
+  catch(e){invited.delete(g.url);renderGames();note("That invite didn't send. Check your connection and try again.");}
+}
 function renderGames(){
   const seen=new Set(),items=[];
   const add=(name,url,by)=>{if(seen.has(url))return;seen.add(url);items.push({name:name||hostOf(url),url,by});};
@@ -2027,8 +2250,10 @@ function renderGames(){
     h("a",{class:"game",href:g.url,target:"_blank",rel:"noopener noreferrer","aria-label":"Play "+g.name+" (opens "+hostOf(g.url)+" in a new tab)"},
       h("span",{class:"tile","aria-hidden":"true",style:"background:"+AVATAR_COLORS[i%AVATAR_COLORS.length]},g.name.slice(0,1).toUpperCase()),
       h("span",{class:"gt"},h("b",null,g.name),h("small",null,hostOf(g.url))),ic("arrow",18)),
-    g.by?h("span",{class:"by"},"Added by "+nm(g.by).replace(/^You$/,"you"),
-      g.by===me.uid?h("button",{class:"linkbtn",type:"button","aria-label":"Remove "+g.name+" from the hub",onclick:()=>saveGames(members[me.uid].games.filter(x=>x.url!==g.url),"Removed from the hub.")},"Remove"):null):null)));
+    h("span",{class:"by"},
+      h("button",{class:"linkbtn",type:"button",disabled:invited.has(g.url)?true:null,"aria-label":"Invite the circle to play "+g.name,onclick:()=>inviteGame(g)},invited.has(g.url)?"Invited":"Invite the circle"),
+      g.by?"Added by "+nm(g.by).replace(/^You$/,"you"):null,
+      g.by===me.uid?h("button",{class:"linkbtn",type:"button","aria-label":"Remove "+g.name+" from the hub",onclick:()=>saveGames(members[me.uid].games.filter(x=>x.url!==g.url),"Removed from the hub.")},"Remove"):null))));
 }
 async function saveGames(list,done){
   try{await updateDoc(ref("members",me.uid),{games:list});toast(done);return true;}
@@ -2050,7 +2275,7 @@ function renderChrome(){
   $("planView").hidden=mode!=="plan";$("calendar").hidden=!cal;$("games").hidden=!gm;
   $("tabPlan").setAttribute("aria-pressed",mode==="plan"?"true":"false");$("tabCal").setAttribute("aria-pressed",cal?"true":"false");$("tabGames").setAttribute("aria-pressed",gm?"true":"false");
   const own=mine();
-  $("addWrap").hidden=!(ready&&own);
+  $("addWrap").hidden=!ready;$("addBtnTxt").textContent=own?"Add":"Suggest";
   $("settings").hidden=!(ready&&own);
   $("meAvatar").replaceChildren(avatar(me.uid,36));
   $("meBtn").replaceChildren(avatar(me.uid,34));$("meBtn").hidden=!ready;
@@ -2073,7 +2298,7 @@ function renderChrome(){
 }
 function render(){
   if(!members[view])view=me.uid;
-  renderChrome();renderPeople();renderBanner();renderProfile();renderNow();renderCarry();renderDays();renderList();renderChat();renderFeed();renderStats();renderInsights();renderRoster();
+  renderChrome();renderPeople();renderBanner();renderProfile();renderNow();renderCarry();renderProps();renderDays();renderList();renderSent();renderChat();renderFeed();renderStats();renderInsights();renderRoster();
   if(mode==="calendar")renderCalendar();
   if(mode==="games")renderGames();
 }
@@ -2163,6 +2388,14 @@ const readKey=who=>"pact.chatRead."+gid+(who==="all"?"":"."+who);
 const convo=who=>who==="all"?chat:dms.filter(m=>m.from===who||m.to===who);
 const unreadIn=who=>{const seen=Number(store.get(readKey(who),"0"))||0;return convo(who).filter(m=>m.from!==me.uid&&m.at>seen).length;};
 const dmPeople=()=>dmOff?[]:joinOrder().filter(u=>u!==me.uid);
+// "Clear" hides a conversation's messages up to now, on this device only; nobody else's view changes.
+const clearKey=who=>"pact.chatClear."+gid+(who==="all"?"":"."+who);
+const chatOpen=()=>store.get("pact.chatOpen","1")!=="0";
+function paintChatFold(){
+  const o=chatOpen(),t=$("chatToggle");
+  $("chatBody").hidden=!o;$("chatClear").hidden=!o;
+  t.setAttribute("aria-expanded",o?"true":"false");t.setAttribute("aria-label",o?"Collapse the chat":"Open the chat");t.classList.toggle("flip",!o);
+}
 function markChatRead(){
   const list=convo(chatWith),last=list.length?list[list.length-1].at:0;
   if(last>(Number(store.get(readKey(chatWith),"0"))||0)){store.set(readKey(chatWith),String(last));paintChatBadge();renderChatWho();}
@@ -2170,6 +2403,8 @@ function markChatRead(){
 function paintChatBadge(){
   const n=unreadIn("all")+dmPeople().reduce((sum,u)=>sum+unreadIn(u),0);
   $("chatBtnTxt").textContent=n?"Chat · "+n+" new":"Chat";$("chatBtn").classList.toggle("unread",n>0);
+  $("tabChatTxt").textContent=n?"Chat · "+n:"Chat";$("tabChat").classList.toggle("unread",n>0);
+  $("chatTitle").textContent="Circle chat"+(n&&!chatOpen()?" · "+n+" new":"");
 }
 function setChatWith(who){
   chatWith=who;chatEdit=null;$("chatInput").value="";$("chatLog").replaceChildren();renderChat();
@@ -2188,33 +2423,40 @@ function renderChatWho(){
 }
 function renderChat(){
   if(chatWith!=="all"&&!dmPeople().includes(chatWith)){chatWith="all";chatEdit=null;}
-  const all=chatWith==="all",list=convo(chatWith);
+  const all=chatWith==="all",cut=Number(store.get(clearKey(chatWith),"0"))||0,whole=convo(chatWith),list=whole.filter(m=>m.at>cut);
   if(chatEdit&&!list.some(m=>m.id===chatEdit.id))chatEdit=null;
-  renderChatWho();
+  paintChatFold();renderChatWho();
   const log=$("chatLog"),stick=!log.childElementCount||log.scrollHeight-log.scrollTop-log.clientHeight<60;
   const rows=[];let lastDay="";
   list.forEach(m=>{
     const dk=dayKey(new Date(m.at));
     if(dk!==lastDay){lastDay=dk;rows.push(h("div",{class:"day"},dk===today?"Today":dk===shift(today,-1)?"Yesterday":new Date(m.at).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})));}
-    const own=m.from===me.uid,call=m.kind==="call",open=call&&Date.now()-m.at<2*3600000;
-    rows.push(h("div",{class:"cmt"+(own?" me":"")+(call?" call":"")},avatar(m.from,28),
+    const own=m.from===me.uid,call=m.kind==="call",game=m.kind==="game",open=call&&Date.now()-m.at<2*3600000;
+    rows.push(h("div",{class:"cmt"+(own?" me":"")+(call||game?" call":"")},avatar(m.from,28),
       h("div",{class:"bubble"},h("span",{class:"by"},nm(m.from)," ",h("time",null,hhmm(m.at)),m.edited?h("span",{class:"edited"}," · edited"):null),
-        call?h("p",null,h("b",null,own?"You asked for a call.":"Is stuck and asks for a quick call."),m.msg?" “"+m.msg+"”":""):h("p",null,m.msg),
+        call?h("p",null,h("b",null,own?"You asked for a call.":"Is stuck and asks for a quick call."),m.msg?" “"+m.msg+"”":"")
+          :game?h("p",null,h("b",null,own?"You invited the circle to play "+m.msg+".":"Let's play "+m.msg+"!"))
+          :h("p",null,m.msg),
+        game&&isHubLink(m.link)?h("a",{class:"btn small primary",href:m.link,target:"_blank",rel:"noopener noreferrer",onclick:()=>{callDone.add(m.id);setTimeout(renderBanner,0);}},"Play "+m.msg):null,
         call&&m.link&&open?h("a",{class:"btn small primary",href:m.link,target:"_blank",rel:"noopener",onclick:()=>{callDone.add(m.id);setTimeout(renderBanner,0);}},"Join on Google Meet"):null,
         call&&m.link&&!open?h("p",{class:"hint"},"This call-out is more than two hours old."):null),
       own?h("div",{class:"tools"},
-        call?null:h("button",{class:"act icon",type:"button","data-medit":m.id,"aria-label":"Edit your message","aria-pressed":chatEdit&&chatEdit.id===m.id?"true":"false",
+        call||game?null:h("button",{class:"act icon",type:"button","data-medit":m.id,"aria-label":"Edit your message","aria-pressed":chatEdit&&chatEdit.id===m.id?"true":"false",
           onclick:()=>{chatEdit={id:m.id};const i=$("chatInput");i.value=m.msg;renderChat();i.focus();}},ic("edit",16)),
         h("button",{class:"act icon danger",type:"button","aria-label":"Delete your message",onclick:async()=>{
           try{await deleteDoc(ref(m.dm?"dms":"nudges",m.id));}catch(e){note("Couldn't delete that message. Try again.");}}},ic("trash",16))):null));
   });
-  if(!rows.length)rows.push(h("p",{class:"muted"},all?"No messages yet. Say hello, or tell the circle what you're working on.":"No private messages with "+realName(chatWith)+" yet."));
+  if(whole.length>list.length)rows.unshift(h("p",{class:"hint"},(whole.length-list.length)+" earlier "+(whole.length-list.length===1?"message is":"messages are")+" hidden on this device. ",
+    h("button",{class:"linkbtn",type:"button",onclick:()=>{store.set(clearKey(chatWith),"0");$("chatLog").replaceChildren();renderChat();}},"Show them")));
+  else if(!rows.length)rows.push(h("p",{class:"muted"},all?"No messages yet. Say hello, or tell the circle what you're working on.":"No private messages with "+realName(chatWith)+" yet."));
   log.replaceChildren(...rows);
   if(stick)log.scrollTop=log.scrollHeight;
   const inp=$("chatInput"),max=all?140:500;
   inp.maxLength=max;inp.placeholder=chatEdit?"Change your message":all?"Say something to the circle":"Message "+realName(chatWith)+" privately";
   $("chatEditing").hidden=!chatEdit;
-  $("stuckBtn").hidden=!all;if(!all){$("stuckForm").hidden=true;$("stuckBtn").setAttribute("aria-expanded","false");}
+  $("stuckRow").hidden=!all;if(!all){$("stuckForm").hidden=true;$("stuckMore").setAttribute("aria-expanded","false");}
+  $("stuckBtnTxt").textContent=myMeet()?"I'm stuck · start a Meet now":"I'm stuck · ask for a call";
+  $("stuckMore").textContent=myMeet()?"Add a note or change the link":"Set up my Meet link";
   $("chatHint").textContent=all?"Everyone in the circle sees this. Messages are up to 140 characters and are kept for about four weeks."
     :"Only you and "+realName(chatWith)+" can see this. Messages are up to 500 characters and are kept for about four weeks.";
   // Messages count as read once the conversation is on screen in a tab you are looking at.
@@ -2247,19 +2489,39 @@ function meetLink(raw){
   const m=String(raw||"").trim().match(/meet\.google\.com\/([a-z0-9][a-z0-9-]{2,60})/i);
   return m&&!/^(new|landing|about)$/i.test(m[1])?"https://meet.google.com/"+m[1].toLowerCase():"";
 }
+const myMeet=()=>(members[me.uid]&&members[me.uid].meet)||(MEET.test(store.get("pact.meet",""))?store.get("pact.meet",""):"");
+// Send the call-out. The Meet tab has to be opened straight from the click, before anything is awaited,
+// or the browser treats it as a pop-up and blocks it.
+async function callOut(msg,link){
+  if(link)try{window.open(link,"_blank","noopener");}catch(e){}
+  await addDoc(col("nudges"),{day:today,from:me.uid,to:"all",kind:"call",msg:msg,link:link,at:Date.now(),reply:""});
+  if(link&&link!==myMeet()){store.set("pact.meet",link);updateDoc(ref("members",me.uid),{meet:link}).catch(()=>{});}
+}
 async function sendStuck(){
   const st=$("stuckStatus"),raw=$("stuckLink").value.trim(),link=meetLink(raw),msg=$("stuckMsg").value.replace(/\s+/g," ").trim().slice(0,140);
   if(raw&&!link){st.textContent="That doesn't look like a Google Meet link. It should look like https://meet.google.com/abc-defg-hij. Clear the box to send without a link.";return;}
   st.textContent="";
   try{
-    await addDoc(col("nudges"),{day:today,from:me.uid,to:"all",kind:"call",msg:msg,link:link,at:Date.now(),reply:""});
-    if(link)store.set("pact.meet",link);
-    $("stuckMsg").value="";$("stuckForm").hidden=true;$("stuckBtn").setAttribute("aria-expanded","false");
-    toast(link?"Sent. Your buddies get a Join button. Open the Meet yourself from the chat.":"Sent. Your buddies will see that you're stuck.",6000);
+    await callOut(msg,link);
+    $("stuckMsg").value="";$("stuckForm").hidden=true;$("stuckMore").setAttribute("aria-expanded","false");
+    toast(link?"Sent, and your Meet is opening. Your buddies get a Join button.":"Sent. Your buddies will see that you're stuck.",6000);
   }catch(e){st.textContent="That didn't send. Check your connection and try again.";}
+}
+// One click: with a Meet link on file, the call-out goes out and the Meet opens at once. Without one, the form opens.
+async function stuckNow(){
+  const link=myMeet();
+  if(!link){openStuckForm();return;}
+  const b=$("stuckBtn");b.disabled=true;setTimeout(()=>{b.disabled=false;},8000);
+  try{await callOut("",link);toast("Call-out sent and your Meet is opening. Delete it in the chat if that was a mistake.",7000);}
+  catch(e){note("That didn't send. Check your connection and try again.");}
+}
+function openStuckForm(){
+  const f=$("stuckForm"),show=f.hidden;f.hidden=!show;$("stuckMore").setAttribute("aria-expanded",show?"true":"false");
+  if(show){$("stuckLink").value=myMeet();$("stuckStatus").textContent="";$("stuckMsg").focus();}
 }
 function openChat(who){
   if(mode!=="plan"){mode="plan";render();}   // the chat lives beside the plan
+  if(!chatOpen()){store.set("pact.chatOpen","1");paintChatFold();}
   if(typeof who==="string"&&(who==="all"||dmPeople().includes(who))&&who!==chatWith)setChatWith(who);
   $("chatPanel").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   $("chatInput").focus({preventScroll:true});markChatRead();
@@ -2282,7 +2544,7 @@ async function sendNudge(kind){
 }
 
 /* ---------- circle lifecycle ---------- */
-function stopAll(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];ready=false;members={};days={};nudges=[];comments={};chat=[];dms=[];dmSent=[];dmGot=[];dmOff=true;chatWith="all";chatEdit=null;callDone.clear();edit=null;mode="plan";calOff=0;calDay=0;calAdd=null;calEdit=null;calDrag=false;calSelect=false;calClip=[];calSel.clear();addDateFor="";openMore.clear();calView="day";calHide.clear();openThreads.clear();pomoEls=null;$("streakBadge").hidden=true;$("meBtn").hidden=true;}
+function stopAll(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];ready=false;members={};days={};nudges=[];comments={};props=[];nudgedTasks.clear();chat=[];dms=[];dmSent=[];dmGot=[];dmOff=true;chatWith="all";chatEdit=null;callDone.clear();edit=null;mode="plan";calOff=0;calDay=0;calAdd=null;calEdit=null;calDrag=false;calSelect=false;calClip=[];calSel.clear();addDateFor="";openMore.clear();calView="day";calHide.clear();openThreads.clear();pomoEls=null;$("streakBadge").hidden=true;$("meBtn").hidden=true;}
 function goHome(msg){stopAll();
   // Forget the saved circle only if it is the one that just failed; another tab may be using a different one.
   if(store.get("pact.gid","")===gid)store.set("pact.gid","");
@@ -2328,12 +2590,19 @@ function start(){
   // Nudges, cheers and task comments share one collection. Nudges and cheers matter for today only;
   // a comment carries its task's day and id, and is shown for as long as that day is on screen.
   unsubs.push(onSnapshot(query(col("nudges"),where("day",">=",shift(today,-BACK)),where("day","<=",shift(today,AHEAD))),snap=>{
-    const list=[],cm={},talk=[];
+    const list=[],cm={},talk=[],sugg=[];
     snap.forEach(d=>{
       const x=d.data()||{};
-      if(x.kind==="chat"||x.kind==="call"){
+      if(x.kind==="task"){
+        const pr={id:d.id,day:/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:today,from:String(x.from||""),to:String(x.to||""),msg:String(x.msg||"").replace(/\s+/g," ").trim().slice(0,120),
+          time:/^\d\d:\d\d$/.test(x.time)?x.time:"",mins:Number(x.mins)>0?Math.min(600,Math.round(Number(x.mins))):0,at:Number(x.at)||0,reply:String(x.reply||""),repliedAt:Number(x.repliedAt)||0};
+        if(pr.msg&&pr.from&&pr.to)sugg.push(pr);
+        return;
+      }
+      if(x.kind==="chat"||x.kind==="call"||x.kind==="game"){
         // The circle chat lives in the same collection: kind "chat" is a message, "call" an "I'm stuck" call-out.
-        const m={id:d.id,day:String(x.day||today),from:String(x.from||""),kind:x.kind,msg:String(x.msg||"").slice(0,140),at:Number(x.at)||0,edited:Number(x.edited)||0,link:MEET.test(String(x.link||""))?String(x.link):""};
+        const m={id:d.id,day:String(x.day||today),from:String(x.from||""),kind:x.kind,msg:String(x.msg||"").slice(0,140),at:Number(x.at)||0,edited:Number(x.edited)||0,
+          link:x.kind==="game"?safeUrl(x.link):MEET.test(String(x.link||""))?String(x.link):""};   // a game invite's link is checked against the hub when shown
         if(m.at&&(m.msg||m.kind==="call"))talk.push(m);
         return;
       }
@@ -2347,7 +2616,8 @@ function start(){
     nudges=list.sort((a,b)=>b.at-a.at);
     const newest=nudges.find(n=>n.to===me.uid&&!n.reply);
     if(newest&&newest.at>lastNudgeSeen){lastNudgeSeen=newest.at;freshBanner=true;beep();
-      popup(realName(newest.from)+(newest.kind==="cheer"?" is cheering you on":" is checking on you"),newest.msg);}
+      const about=newest.task?findTask(me.uid,newest.task):null;
+      popup(realName(newest.from)+(newest.kind==="cheer"?" is cheering you on":" is checking on you"),newest.msg||(about?"About: "+about.text:""));}
     let fresh=null;
     for(const k in cm)for(const c of cm[k])if(c.to===me.uid&&c.from!==me.uid&&c.at>lastCommentSeen&&(!fresh||c.at>fresh.at))fresh=c;
     if(fresh){
@@ -2355,11 +2625,19 @@ function start(){
       const t=findTask(me.uid,fresh.task),where=t?" on “"+t.text.slice(0,40)+"”":"";
       toast(realName(fresh.from)+" commented"+where+".");popup(realName(fresh.from)+" commented"+where,fresh.msg);
     }
+    props=sugg.sort((a,b)=>a.at-b.at);
+    const newProp=props.filter(p=>p.to===me.uid&&!p.reply&&p.at>lastPropSeen).pop();
+    const newAns=props.filter(p=>p.from===me.uid&&(p.reply==="yes"||p.reply==="no")&&p.repliedAt>lastPropSeen).pop();
+    if(newProp){lastPropSeen=Math.max(lastPropSeen,newProp.at);beep();toast(realName(newProp.from)+" suggests a task: "+newProp.msg,6000);
+      popup(realName(newProp.from)+" suggests a task",newProp.msg+" · Accept or decline it in Pact.","pact-task");}
+    if(newAns){lastPropSeen=Math.max(lastPropSeen,newAns.repliedAt);beep();const said=realName(newAns.to)+(newAns.reply==="yes"?" accepted":" declined")+" “"+newAns.msg.slice(0,50)+"”";toast(said+".",6000);popup(said,"","pact-task");}
+    renderProps();renderSent();
     chat=talk.sort((a,b)=>a.at-b.at).slice(-80);
     const news=chat.filter(m=>m.from!==me.uid&&m.at>lastChatSeen);
     if(news.length){
-      const m=news[news.length-1],call=news.slice().reverse().find(x=>x.kind==="call");lastChatSeen=m.at;
-      if(call){freshBanner=true;chime();popup(realName(call.from)+" is stuck and asks for a call",call.msg||"Open Pact to join or reply.","pact-call");}
+      const m=news[news.length-1],call=news.slice().reverse().find(x=>x.kind==="call"),game=news.slice().reverse().find(x=>x.kind==="game");lastChatSeen=m.at;
+      if(game&&!call){freshBanner=true;beep();popup(realName(game.from)+" invites you to play "+game.msg,"Open Pact to join.","pact-game");}
+      else if(call){freshBanner=true;chime();popup(realName(call.from)+" is stuck and asks for a call",call.msg||"Open Pact to join or reply.","pact-call");}
       else{beep();toast(realName(m.from)+": "+m.msg,5000);popup(realName(m.from)+" in the circle chat",m.msg,"pact-chat");}
     }
     renderChat();
@@ -2423,21 +2701,36 @@ function wire(){
     catch(err){$("joinMsg").textContent="Couldn't join. Check your connection and try again.";}
   });
   $("chatBtn").addEventListener("click",()=>openChat());
+  $("tabChat").addEventListener("click",()=>openChat());
+  $("chatToggle").addEventListener("click",()=>{store.set("pact.chatOpen",chatOpen()?"0":"1");renderChat();});
+  let clearArmed=false;
+  $("chatClear").addEventListener("click",e=>{
+    const b=e.target,list=convo(chatWith);
+    if(!clearArmed){clearArmed=true;b.textContent="Tap again to clear";setTimeout(()=>{clearArmed=false;b.textContent="Clear";},4000);return;}
+    clearArmed=false;b.textContent="Clear";
+    store.set(clearKey(chatWith),String(list.length?list[list.length-1].at:Date.now()));markChatRead();$("chatLog").replaceChildren();renderChat();
+    toast("Cleared on this device. Others still see the messages.",5000);
+  });
+  // "Pick one thing": swipe the card sideways to see the other tasks.
+  let sx=null,sy=0;
+  $("now").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  $("now").addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)pickStep(dx<0?1:-1);},{passive:true});
+  // Phone: the schedule boxes of the add form sit behind a button.
+  $("whenBtn").addEventListener("click",()=>{const f=$("addForm"),o=!f.classList.contains("open");f.classList.toggle("open",o);$("whenBtn").setAttribute("aria-expanded",o?"true":"false");if(o)$("addTime").focus();});
   $("chatEditCancel").addEventListener("click",()=>{chatEdit=null;$("chatInput").value="";renderChat();$("chatInput").focus();});
   $("chatInput").addEventListener("keydown",e=>{if(e.key==="Escape"&&chatEdit){chatEdit=null;e.target.value="";renderChat();}});
   $("dmBtn").addEventListener("click",()=>openChat(view));
   $("chatForm").addEventListener("submit",e=>{e.preventDefault();sendChat();});
   $("chatInput").addEventListener("focus",markChatRead);
   $("chatLog").addEventListener("scroll",()=>{const l=$("chatLog");if(l.scrollHeight-l.scrollTop-l.clientHeight<60)markChatRead();});
-  $("stuckBtn").addEventListener("click",()=>{
-    const f=$("stuckForm"),show=f.hidden;f.hidden=!show;$("stuckBtn").setAttribute("aria-expanded",show?"true":"false");
-    if(show){$("stuckLink").value=store.get("pact.meet","");$("stuckStatus").textContent="";$("stuckMsg").focus();}
-  });
-  $("stuckCancel").addEventListener("click",()=>{$("stuckForm").hidden=true;$("stuckBtn").setAttribute("aria-expanded","false");$("stuckBtn").focus();});
+  $("stuckBtn").addEventListener("click",stuckNow);
+  $("stuckMore").addEventListener("click",openStuckForm);
+  $("stuckCancel").addEventListener("click",()=>{$("stuckForm").hidden=true;$("stuckMore").setAttribute("aria-expanded","false");$("stuckMore").focus();});
   $("stuckForm").addEventListener("submit",e=>{e.preventDefault();sendStuck();});
   $("inviteBtn").addEventListener("click",()=>copyText(location.origin+location.pathname+"?g="+gid,$("inviteStatus"),"Invite link copied. Anyone who opens it can join this circle, so send it only to your buddies."));
   $("addLenSlot").replaceWith(lenSelect("addLen",0));
-  $("addForm").addEventListener("submit",e=>{e.preventDefault();const i=$("addInput"),l=$("addLen"),dt=$("addDate"),tm=$("addTime");if(!mine()||!i.value.trim())return;addTask(i.value,l.value,dt.value,tm.value);i.value="";l.value="0";tm.value="";dt.value=sel;i.focus();});
+  $("addForm").addEventListener("submit",e=>{e.preventDefault();const i=$("addInput"),l=$("addLen"),dt=$("addDate"),tm=$("addTime");if(!i.value.trim())return;if(mine())addTask(i.value,l.value,dt.value,tm.value);else suggestTask(i.value,l.value,dt.value,tm.value);i.value="";l.value="0";tm.value="";dt.value=sel;i.focus();});
   $("meBtn").addEventListener("click",()=>{
     view=me.uid;sel=today;mode="plan";render();
     const d=$("settings");d.open=true;d.scrollIntoView({block:"start"});d.querySelector("summary").focus();
