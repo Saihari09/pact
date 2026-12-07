@@ -100,7 +100,8 @@ exactly what you see, look for the closest match.
   between things add several at once ("milk, eggs, bread"), up to 30. A
   small "2/5" button next to the task's time opens and closes the list.
   Buddies can open your list and see what is ticked, but only you can change
-  it. Ticking everything does not finish the task by itself. The list moves
+  it. Finishing the task ticks whatever is left on its list; ticking
+  everything does not finish the task by itself. The list moves
   with the task to another day, and comes along unticked when a buddy joins
   the task.
 - **Doing a task together.** Two ways in: on your own task, More → "Do it

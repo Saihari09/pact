@@ -1373,7 +1373,7 @@ function followUp(day,id,inDays){
   const d=myDay(day),t=d.tasks.find(x=>x.id===id);if(!t)return;
   const when=shift(today,inDays),to=myDay(when),base=t.text.replace(/^Follow up:\s*/i,"");
   if(to.tasks.length>=30){note(dayName(when,true)+" is full. Remove something there first.");return;}
-  if(t.status!=="done"){endStretch(t);t.status="done";t.doneAt=Date.now();if(d.focus&&d.focus.id===id)d.focus=null;saveDay(day);}
+  if(t.status!=="done"){endStretch(t);t.status="done";t.doneAt=Date.now();(t.subs||[]).forEach(x=>{x.done=true;});if(d.focus&&d.focus.id===id)d.focus=null;saveDay(day);}
   const n={id:Math.random().toString(36).slice(2,10),text:("Follow up: "+base).slice(0,120),time:"",mins:0,status:"todo",startedAt:0,doneAt:0,kind:"followup",pomos:0};
   to.tasks.push(n);saveDay(when);fuFor="";renderList();
   toast("Follow-up set for "+dayWords(when)+".");
@@ -1463,7 +1463,7 @@ function setStatus(id,status){
     if(tooMany(d,t)){toast("Two tasks are already in progress. Finish one or put one aside first.",5000);return;}
     if(t.status!=="doing")t.startedAt=Date.now();
   }else endStretch(t);
-  if(status==="done")t.doneAt=Date.now();
+  if(status==="done"){t.doneAt=Date.now();(t.subs||[]).forEach(x=>{x.done=true;});}   // finishing a task ticks whatever is left on its checklist
   t.status=status;lastPrompt=Date.now();selfPrompt=false;
   if(startPrompt===id)startPrompt="";
   // The focus timer belongs to one task in progress: it stops when that task stops.
