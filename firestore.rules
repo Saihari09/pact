@@ -12,6 +12,11 @@ service cloud.firestore {
         get(/databases/$(database)/documents/groups/$(gid)).data.createdBy == request.auth.uid;
     }
 
+    // Private to each person: the list of circles they are in, and their own reminders.
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
     // A circle. Its id is the invite code: whoever has the link can look it up and join.
     match /groups/{gid} {
       allow get: if signedIn();

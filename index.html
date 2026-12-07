@@ -245,6 +245,27 @@ input[type=text]:focus,input[type=number]:focus,input[type=time]:focus,input[typ
 .also b{font:700 21px/1.15 var(--display);overflow-wrap:anywhere}
 .picknav{display:inline-flex;align-items:center;gap:6px;font:800 14px/1 var(--body);font-variant-numeric:tabular-nums}
 .now .btn.tbtn.icon{padding:0;width:44px}
+/* my circles, my reminders */
+#circleSel{width:auto;max-width:100%;min-height:40px;margin-top:6px;font-weight:700}
+#homeCircleList{margin:10px 0 4px}
+.rems{display:flex;flex-direction:column;margin:0 0 8px}
+.rems li{display:flex;align-items:center;gap:10px;min-height:44px;border-top:2px solid var(--line);font-size:15px}
+.rems li b{font-variant-numeric:tabular-nums}
+.rems li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.rems li small{color:var(--muted);font-weight:700}
+.remform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.remform input[type=text]{flex:1 1 180px;min-width:0}
+.remform input[type=time],.remform select{width:auto;flex:0 0 auto;min-height:44px}
+/* meetings, follow-ups, time worked */
+.chk{display:inline-flex;align-items:center;gap:6px;font:700 14px/1.2 var(--body);min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--primary);margin:0}
+.tag.kind{background:var(--ink-btn);color:var(--on-ink-btn);border-radius:999px;padding:4px 9px;font-weight:800}
+.tag.over{color:var(--warn);font-weight:800}
+.task.meeting{background-image:repeating-linear-gradient(135deg,transparent 0 10px,rgba(120,113,108,.09) 10px 20px)}
+.cal-ev.meeting,.tg-ev.meeting{background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(15,23,42,.13) 7px 14px);border:2px solid rgba(15,23,42,.6)}
+.tg-work{position:absolute;left:54px;top:0;bottom:0;pointer-events:none}
+.tg-work .wk{position:absolute;width:7px;border-radius:4px;border:1px solid rgba(15,23,42,.55);box-sizing:border-box;pointer-events:auto}
+.tg-work .wk.live{border-style:dashed}
 /* checklist under a task */
 .subtoggle{border:2px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:999px;padding:4px 8px 4px 10px;min-height:32px;cursor:pointer;font:800 13px/1 var(--body);font-variant-numeric:tabular-nums;position:relative}
 .subtoggle::after{content:"";position:absolute;inset:-8px -4px}   /* a bigger target than it looks */
@@ -639,6 +660,11 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
   </section>
 
   <section class="panel auth" id="home" hidden>
+    <div id="homeCircles" hidden>
+      <h1>Your circles</h1>
+      <div class="chips" id="homeCircleList"></div>
+      <hr>
+    </div>
     <h1>Start a circle</h1>
     <p class="notice" id="homeMsg" hidden></p>
     <p class="muted">A circle is you and your accountability buddies.</p>
@@ -676,6 +702,8 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
         <div>
           <p class="eyebrow" id="dateLine"></p>
           <h1 id="title"></h1>
+          <label class="sr" for="circleSel">Switch to another circle</label>
+          <select id="circleSel" hidden></select>
         </div>
         <div class="row">
           <button class="btn small" id="chatBtn" type="button" data-ic="chat"><span id="chatBtnTxt">Chat</span></button>
@@ -736,7 +764,7 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
         <div class="chips" id="calLegend" role="group" aria-label="Show or hide people"></div>
         <div class="cal-bar" id="calBar" hidden></div>
         <div class="cal-grid" id="calGrid"></div>
-        <p class="muted">Everyone's plans in one place, from a month back to two months ahead. In the Day view a task with a time is a block as tall as its length. Press + or an empty spot to add an appointment; it goes into your plan for that day too. Your own blocks: drag one to another time, drag its bottom edge to change the length, or press it and type both. In the Week view, drag one of your tasks onto another day to move it. On a phone, drag by the six dots. Pressing someone else's task opens their plan. To copy tasks, press Select, press the tasks you want (yours or a buddy's), press Copy, then paste them into any day from today on.</p>
+        <p class="muted">Everyone's plans in one place, from a month back to two months ahead. In the Day view a task with a time is a block as tall as its length. Press + or an empty spot to add an appointment; it goes into your plan for that day too. Your own blocks: drag one to another time, drag its bottom edge to change the length, or press it and type both. In the Week view, drag one of your tasks onto another day to move it. On a phone, drag by the six dots. Pressing someone else's task opens their plan. Striped blocks are meetings. The thin bars at the left edge show when people were really working on a task. To copy tasks, press Select, press the tasks you want (yours or a buddy's), press Copy, then paste them into any day from today on.</p>
       </section>
 
       <div class="cols" id="planView">
@@ -774,6 +802,7 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
                   <input type="time" id="addTime">
                   <label class="sr" for="addLen">How long it will take</label>
                   <span id="addLenSlot"></span>
+                  <label class="chk"><input type="checkbox" id="addMeet"> Meeting</label>
                 </div>
               </form>
               <p class="hint" id="addHint" style="margin-top:8px" aria-live="polite">Leave the time empty for a task you can do any time. You can also just type it: <em>Call the bank 14:30 20m fri</em>.</p>
@@ -827,6 +856,19 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
               <select id="calPref"><option value="google">Google Calendar</option><option value="outlook">Outlook</option></select>
             </div>
             <p class="muted" id="notifHint" hidden></p>
+            <h3>My reminders</h3>
+            <ul class="rems" id="remList"></ul>
+            <form class="remform" id="remForm" autocomplete="off">
+              <label class="sr" for="remText">Remind me to</label>
+              <input type="text" id="remText" maxlength="80" placeholder="Remind me to… (stretch, call Dad)" required>
+              <label class="sr" for="remTime">At what time</label>
+              <input type="time" id="remTime" required>
+              <label class="sr" for="remRep">How often</label>
+              <select id="remRep"><option value="once">Once</option><option value="daily">Every day</option><option value="weekdays">On weekdays</option><option value="weekly">Every week on this day</option></select>
+              <button class="btn small primary" type="submit">Add</button>
+            </form>
+            <p class="hint" id="remHint"></p>
+            <div class="row"><button class="btn small" id="installBtn" type="button" hidden>Install Pact as an app</button></div>
             <p class="muted">Sounds and notifications work while Pact is open, even in a background tab or behind other windows. They can't reach you once it's closed; for those times, use a task's "Add to calendar" link.</p>
             <div class="row">
               <button class="btn small" id="copyDay" type="button">Copy this day as text</button>
@@ -939,7 +981,7 @@ setTimeout(function(){if(!window.__pactBooted){var m=document.getElementById("bo
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInAnonymously,signOut} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
-import {getFirestore,doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+import {getFirestore,doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,query,where,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 
 const $=id=>document.getElementById(id);
 function h(tag,attrs,...kids){
@@ -1025,6 +1067,9 @@ $("themeBtn").addEventListener("click",()=>{const next=darkNow()?"light":"dark";
 paintTheme();
 
 let auth=null,db=null,me=null,gid="",group=null;
+// My own private document (users/<my id>): the circles I am in and my reminders. Nobody else can read it.
+// userOff = the database refused it (its rule is not published yet), so reminders stay on this device instead.
+let userDoc={circles:[],reminders:[]},userOff=true,userUnsub=null,installEvt=null;
 let members={};              // uid -> {name, goal, areas, style}
 let days={};                 // "uid_day" -> day doc
 let nudges=[];               // today's nudges and cheers, newest first
@@ -1047,6 +1092,8 @@ let edit=null;               // {id, day} of the task being edited
 const openThreads=new Set(); // "ownerUid|taskId" of comment threads that are open
 const drafts={};             // text typed into edit and comment boxes, kept across re-renders
 let lastCommentSeen=Date.now();
+let fuFor="";   // task whose "follow up in…" picker is open
+let remNow=null; // a reminder that is ringing: {text, id?} (id = a task that can be started from it)
 const openSubs=new Set();   // checklists that are unfolded, as "uid|taskId"
 let shareFor="",startWho="",togetherSince=Date.now();   // task whose "together" picker is open; who started a shared task; alerts only for starts after this
 let props=[],lastPropSeen=Date.now();   // tasks suggested from one member to another, waiting or answered
@@ -1160,6 +1207,10 @@ function cleanDay(raw,id){
     startedAt:Number(t.startedAt)||0,doneAt:Number(t.doneAt)||0,
     by:String(t.by||"").slice(0,40),   // uid of the buddy who suggested it, if any
     sid:String(t.sid||"").slice(0,24), // set when this is my copy of a task done together with others
+    kind:t.kind==="meeting"||t.kind==="followup"?t.kind:"",   // "meeting" = a fixed appointment; "followup" = chase something up
+    rem:/^\d\d:\d\d$/.test(t.rem)?t.rem:"",                   // "remind me at" time on the task's day
+    // log = the stretches this task was really in progress (start and end, ms), newest last
+    log:Array.isArray(t.log)?t.log.filter(x=>x&&Number(x.s)>0&&Number(x.e)>Number(x.s)).slice(-12).map(x=>({s:Number(x.s),e:Number(x.e)})):[],
     // a checklist under the task: things to tick off one by one
     subs:Array.isArray(t.subs)?t.subs.filter(x=>x&&typeof x==="object").slice(0,30).map(x=>({id:String(x.id||"").slice(0,12)||Math.random().toString(36).slice(2,10),
       text:String(x.text||"").replace(/\s+/g," ").trim().slice(0,80),done:!!x.done})).filter(x=>x.text):[],
@@ -1191,6 +1242,7 @@ const RANK={doing:0,todo:1,done:2};
 const MISS=15;
 const minsOf=time=>Number(time.slice(0,2))*60+Number(time.slice(3));
 function isMissed(t,day){
+  if(t.kind==="meeting")return false;   // a meeting happens or it doesn't; it is never chased as "missed"
   if(day<today)return t.status!=="done";
   if(day>today||t.status!=="todo"||!t.time)return false;
   const n=new Date();return n.getHours()*60+n.getMinutes()>=minsOf(t.time)+MISS;
@@ -1253,7 +1305,7 @@ function parseTask(raw){
   }
   return {text,time,mins:Math.min(600,mins),day};
 }
-function addTask(raw,len,dateK,timeV){
+function addTask(raw,len,dateK,timeV,meet){
   const p=parseTask(raw);if(!p.text)return;
   // Anything typed into the task itself (a time, a length, a day) wins over the boxes under it.
   if(!p.mins)p.mins=Math.min(600,Math.max(0,Number(len)||0));
@@ -1261,7 +1313,7 @@ function addTask(raw,len,dateK,timeV){
   const boxDay=/^\d{4}-\d\d-\d\d$/.test(dateK||"")&&dayDiff(dateK)>=0&&dayDiff(dateK)<=AHEAD?dateK:"";
   const key=p.day||boxDay||sel,d=myDay(key);
   if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return;}
-  const t={id:Math.random().toString(36).slice(2,10),text:p.text,time:p.time,mins:p.mins,status:"todo",startedAt:0,doneAt:0,pomos:0};
+  const t={id:Math.random().toString(36).slice(2,10),text:p.text,time:p.time,mins:p.mins,status:"todo",startedAt:0,doneAt:0,kind:meet?"meeting":"",pomos:0};
   d.tasks.push(t);placeTimed(d,t);
   $("addHint").textContent=(key===sel?"Added":"Added to "+dayWords(key))+(p.time?" at "+p.time:"")+".";
   saveDay(key);
@@ -1315,6 +1367,17 @@ function renderSent(){
         onclick:async()=>{try{await deleteDoc(ref("nudges",p.id));}catch(e){note("Couldn't remove that. Try again.");}}},ic("trash",16)))));
   box.hidden=false;
 }
+/* Follow-ups: "I sent the message; if there's no reply by Thursday I chase it." A follow-up is a task of its own
+   on the chosen day, marked as such. Setting one on a task that isn't finished finishes it. */
+function followUp(day,id,inDays){
+  const d=myDay(day),t=d.tasks.find(x=>x.id===id);if(!t)return;
+  const when=shift(today,inDays),to=myDay(when),base=t.text.replace(/^Follow up:\s*/i,"");
+  if(to.tasks.length>=30){note(dayName(when,true)+" is full. Remove something there first.");return;}
+  if(t.status!=="done"){endStretch(t);t.status="done";t.doneAt=Date.now();if(d.focus&&d.focus.id===id)d.focus=null;saveDay(day);}
+  const n={id:Math.random().toString(36).slice(2,10),text:("Follow up: "+base).slice(0,120),time:"",mins:0,status:"todo",startedAt:0,doneAt:0,kind:"followup",pomos:0};
+  to.tasks.push(n);saveDay(when);fuFor="";renderList();
+  toast("Follow-up set for "+dayWords(when)+".");
+}
 /* A checklist under a task (a grocery list under "Groceries"). Typing several things with commas between
    them adds them all at once. */
 function addSubs(day,id,raw){
@@ -1356,7 +1419,7 @@ function joinTask(t){
   const key=dayDiff(sel)<0?today:sel,d=myDay(key),owner=view;
   if(d.tasks.some(x=>x.sid===sidOf(t))){toast("That task is already in your plan.");return;}
   if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return;}
-  const n={id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:"",sid:sidOf(t),
+  const n={id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:"",sid:sidOf(t),kind:t.kind==="meeting"?"meeting":"",
     subs:(t.subs||[]).map(x=>({id:Math.random().toString(36).slice(2,10),text:x.text,done:false})),pomos:0};   // the list comes along, unticked
   d.tasks.push(n);placeTimed(d,n);saveDay(key);
   toast("Added to your plan for "+dayWords(key)+". You and "+realName(owner)+" are doing it together.",5000);
@@ -1380,6 +1443,12 @@ async function nudgeTask(t){
   try{await addDoc(col("nudges"),{day:today,from:me.uid,to:to,kind:"nudge",task:t.id,msg:"",at:Date.now(),reply:""});toast("Nudged "+realName(to)+" about “"+t.text.slice(0,40)+"”.");}
   catch(e){nudgedTasks.delete(t.id);renderList();renderNow();note("That nudge didn't send. Check your connection and try again.");}
 }
+// Time really spent: each stretch a task is in progress is logged when it stops (if it lasted a minute).
+function endStretch(t){
+  if(t.status==="doing"&&t.startedAt&&Date.now()-t.startedAt>=60000)t.log=(t.log||[]).concat({s:t.startedAt,e:Date.now()}).slice(-12);
+}
+const workedMin=t=>Math.round(((t.log||[]).reduce((a,x)=>a+(x.e-x.s),0)+(t.status==="doing"&&t.startedAt?Math.max(0,Date.now()-t.startedAt):0))/60000);
+const overNext={};   // task id -> minutes worked at which to ask "wrap up?" again
 // Up to two tasks can be in progress at the same time (say, laundry running while you write).
 const MAX_DOING=2;
 const tooMany=(d,t)=>t.status!=="doing"&&d.tasks.filter(x=>x.status==="doing").length>=MAX_DOING;
@@ -1392,8 +1461,8 @@ function setStatus(id,status){
   const d=myDay(today),t=d.tasks.find(x=>x.id===id);if(!t)return;
   if(status==="doing"){
     if(tooMany(d,t)){toast("Two tasks are already in progress. Finish one or put one aside first.",5000);return;}
-    t.startedAt=Date.now();
-  }
+    if(t.status!=="doing")t.startedAt=Date.now();
+  }else endStretch(t);
   if(status==="done")t.doneAt=Date.now();
   t.status=status;lastPrompt=Date.now();selfPrompt=false;
   if(startPrompt===id)startPrompt="";
@@ -1409,7 +1478,8 @@ function moveTasks(from,to,ids){
   if(b.tasks.length+moving.length>30){note(dayName(to,true)+" is full. Remove something there first.");return;}
   a.tasks=a.tasks.filter(t=>!ids.includes(t.id));
   if(a.focus&&ids.includes(a.focus.id))a.focus=null;
-  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",sid:t.sid||"",subs:(t.subs||[]).map(x=>({id:x.id,text:x.text,done:x.done})),pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
+  moving.forEach(endStretch);
+  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",sid:t.sid||"",kind:t.kind||"",rem:t.rem||"",log:(t.log||[]).slice(),subs:(t.subs||[]).map(x=>({id:x.id,text:x.text,done:x.done})),pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
   saveDay(from);saveDay(to);
 }
 // Reordering inside one day: put task `id` just before or after task `targetId`.
@@ -1490,6 +1560,7 @@ function tickFocus(){
 /* Editing reuses the quick-add wording: "Call the bank 14:30 20m fri" sets text, time, length and day. */
 function startEdit(t){
   edit={id:t.id,day:sel};drafts["e:"+t.id]=t.text+(t.time?" "+t.time:"");drafts["em:"+t.id]=String(t.mins||0);
+  drafts["ek:"+t.id]=t.kind==="meeting"?"1":"";drafts["er:"+t.id]=t.rem||"";
   renderList();const i=$("edit-"+t.id);if(i){i.focus();i.select();}
 }
 const refocusEdit=id=>{const b=$("list").querySelector('[data-edit="'+id+'"]');if(b)b.focus();};
@@ -1501,7 +1572,9 @@ function saveEdit(){
   if(!p.text){toast("A task needs a few words.");return;}
   const hadTime=t.time;
   t.text=p.text.slice(0,120);t.time=p.time;if(t.time&&t.time!==hadTime)placeTimed(myDay(from),t);t.mins=p.mins||Math.min(600,Math.max(0,Number(drafts["em:"+id])||0));
-  delete drafts["e:"+id];delete drafts["em:"+id];edit=null;
+  if(t.kind!=="followup")t.kind=drafts["ek:"+id]?"meeting":"";
+  t.rem=/^\d\d:\d\d$/.test(drafts["er:"+id]||"")?drafts["er:"+id]:"";
+  delete drafts["e:"+id];delete drafts["em:"+id];delete drafts["ek:"+id];delete drafts["er:"+id];edit=null;
   saveDay(from);
   if(p.day&&p.day!==from){moveTasks(from,p.day,[id]);toast("Moved to "+dayWords(p.day)+".");}
   else refocusEdit(id);
@@ -1557,7 +1630,7 @@ function renderProfile(){
 }
 // What "Pick one thing" can offer, in order: missed tasks first (earliest first), then the to-do list from the top.
 function pickCands(uid){
-  const late=missedToday(uid),rest=shown(tasksOf(uid,today)).filter(t=>t.status==="todo"&&!late.includes(t));
+  const late=missedToday(uid),rest=shown(tasksOf(uid,today)).filter(t=>t.status==="todo"&&t.kind!=="meeting"&&!late.includes(t));   // a meeting is not something to "pick"
   return late.concat(rest);
 }
 // Step through the offers with the arrows on the card, or by swiping it sideways.
@@ -1730,7 +1803,7 @@ function renderList(){
   const sorted=shown(tasks);
   const groupSize={};sorted.forEach(t=>{groupSize[t.status]=(groupSize[t.status]||0)+1;});
   const items=sorted.map(t=>{
-    const done=t.status==="done",missed=isMissed(t,sel);
+    const done=t.status==="done",missed=isMissed(t,sel),worked=workedMin(t);
     const check=own&&isToday
       ?h("button",{class:"check",type:"button","aria-label":(done?"Mark not done: ":"Mark done: ")+t.text,"aria-pressed":done?"true":"false",onclick:()=>setStatus(t.id,done?"todo":"done")},ic("check",24))
       :h("span",{class:"check","aria-hidden":"true"},ic("check",24));
@@ -1739,6 +1812,9 @@ function renderList(){
       t.time&&h("span",{class:"tag"},ic("clock",15),t.time),
       t.mins?h("span",{class:"tag"},t.mins+" min"):null,
       t.pomos?h("span",{class:"tag"},ic("timer",15),t.pomos+(t.pomos===1?" focus block":" focus blocks")):null,
+      t.kind==="meeting"?h("span",{class:"tag kind"},ic("users",15),"Meeting"):t.kind==="followup"?h("span",{class:"tag kind"},ic("arrow",15),"Follow-up"):null,
+      t.rem?h("span",{class:"tag"},ic("bell",15),"remind "+t.rem):null,
+      worked?h("span",{class:"tag"+(t.mins&&worked>t.mins?" over":"")},t.mins&&worked>t.mins?worked+" of "+t.mins+" min":worked+" min worked"):null,
       t.by&&members[t.by]?h("span",{class:"tag"},ic("users",15),"from "+nm(t.by).replace(/^You$/,"you")):null);
     // The checklist: a fold-out under the card, opened from the "2/5" button beside the time.
     const sk=view+"|"+t.id,subs=t.subs||[],subOpen=openSubs.has(sk),subDone=subs.filter(x=>x.done).length;
@@ -1775,9 +1851,12 @@ function renderList(){
           h("label",{class:"sr",for:"edit-"+t.id},"Edit task"),inp,
           h("label",{class:"sr",for:"editlen-"+t.id},"How long it will take"),
           lenSelect("editlen-"+t.id,drafts["em:"+t.id],e=>{drafts["em:"+t.id]=e.target.value;},"em:"+t.id),
+          t.kind==="followup"?null:h("label",{class:"chk"},(()=>{const c=h("input",{type:"checkbox","data-key":"ek:"+t.id,onchange:e=>{drafts["ek:"+t.id]=e.target.checked?"1":"";}});c.checked=!!drafts["ek:"+t.id];return c;})()," Meeting"),
+          h("label",{class:"chk",for:"editrem-"+t.id},"Remind me at"),
+          (()=>{const r=h("input",{type:"time",id:"editrem-"+t.id,"data-key":"er:"+t.id,oninput:e=>{drafts["er:"+t.id]=e.target.value;}});r.value=drafts["er:"+t.id]||"";return r;})(),
           h("button",{class:"btn small primary",type:"submit"},"Save"),
           h("button",{class:"btn small",type:"button",onclick:cancelEdit},"Cancel")),
-        h("p",{class:"hint"},"Change the words or the time, and pick a length. Add a day like “fri” at the end to move it.")));
+        h("p",{class:"hint"},"Change the words or the time, and pick a length. Add a day like “fri” at the end to move it. “Remind me at” rings at that time on the task's day, while Pact is open.")));
     }
     const more=own&&openMore.has(t.id);
     // Reordering: drag the handle onto another task, or use the arrow keys on it, or Move up / Move down under More.
@@ -1786,7 +1865,11 @@ function renderList(){
       "aria-label":"Move: "+t.text+". Drag it onto another task or onto a day, or press the up or down arrow key.",
       onkeydown:e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();moveBy(sel,t.id,e.key==="ArrowUp"?-1:1);refocus("grip",t.id);}},ic("grip",20)):null;
     const acts=h("div",{class:"acts"},
-      own&&isToday&&t.status==="todo"&&h("button",{class:"act",type:"button",onclick:()=>setStatus(t.id,"doing")},ic("play",16),"Start"),
+      own&&isToday&&t.status==="todo"&&t.kind!=="followup"&&h("button",{class:"act",type:"button",onclick:()=>setStatus(t.id,"doing")},ic("play",16),"Start"),
+      // A follow-up is settled one of two ways: the answer came, or it needs chasing again.
+      own&&!done&&t.kind==="followup"&&h("button",{class:"act",type:"button","aria-label":"Got a reply: "+t.text,onclick:()=>{const dd=myDay(sel),x=dd.tasks.find(y=>y.id===t.id);if(x){x.status="done";x.doneAt=Date.now();saveDay(sel);toast("Closed.");}}},ic("check",16),"Got a reply"),
+      own&&(done||t.kind==="followup")&&dayDiff(sel)>=-BACK&&h("button",{class:"act",type:"button","data-fu":t.id,"aria-expanded":fuFor===t.id?"true":"false","aria-label":(t.kind==="followup"?"Follow up again: ":"Set a follow-up for: ")+t.text,
+        onclick:()=>{fuFor=fuFor===t.id?"":t.id;renderList();refocus("fu",t.id);}},ic("arrow",16),h("span",{class:t.kind==="followup"?"":"lbl"},t.kind==="followup"?"Again":"Follow up")),
       own&&isToday&&!done&&!(focusOf(me.uid)&&focusOf(me.uid).id===t.id)&&h("button",{class:"act",type:"button","aria-label":"Start a focus timer on: "+t.text,
         onclick:()=>{startFocus(t.id);$("now").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}},ic("timer",16),h("span",{class:"lbl"},"Focus")),
       !own&&!done&&!iAmIn&&dayDiff(sel)>=0&&h("button",{class:"act",type:"button","aria-label":"Join "+realName(view)+" on: "+t.text,
@@ -1800,9 +1883,13 @@ function renderList(){
       own&&h("button",{class:"act",type:"button","data-more":t.id,"aria-expanded":more?"true":"false","aria-label":"More actions for: "+t.text,
         onclick:()=>{if(more)openMore.delete(t.id);else openMore.add(t.id);renderList();const b=$("list").querySelector('[data-more="'+t.id+'"]');if(b)b.focus();}},ic("dots",16),h("span",{class:"lbl"},"More")));
     const pickable=own&&!done&&dayDiff(sel)>=0?joinOrder().filter(u=>u!==me.uid&&!mates.some(m=>m.uid===u)&&!asked.some(p=>p.to===u)):[];
+    const fuPick=own&&fuFor===t.id?h("div",{class:"acts extra"},h("span",{class:"lead"},"Follow up"),
+      ...[[1,"Tomorrow"],[2,"In 2 days"],[3,"In 3 days"],[7,"In a week"]].map(([n,label])=>h("button",{class:"act",type:"button",onclick:()=>followUp(sel,t.id,n)},label))):null;
     const picker=own&&shareFor===t.id&&more?h("div",{class:"acts extra"},h("span",{class:"lead"},pickable.length?"Invite:":"Everyone is already on it or invited."),
       ...pickable.map(u=>h("button",{class:"act",type:"button","aria-label":"Invite "+realName(u)+" to do this together",onclick:()=>{inviteTogether(t,u);}},avatar(u,22),realName(u)))):null;
     const extra=more?h("div",{class:"acts extra"},
+      own&&!done&&t.kind!=="followup"&&h("button",{class:"act",type:"button","aria-label":"Finish and set a follow-up for: "+t.text,
+        onclick:()=>{fuFor=t.id;openMore.delete(t.id);renderList();refocus("fu",t.id);}},ic("arrow",16),"Done, follow up later"),
       own&&h("button",{class:"act",type:"button","aria-label":(subs.length?"Open the checklist for: ":"Add a checklist to: ")+t.text,
         onclick:()=>{openSubs.add(sk);openMore.delete(t.id);renderList();const i=$("sub-"+t.id);if(i)i.focus();}},ic("list",16),subs.length?"Checklist":"Add a checklist"),
       own&&!done&&dayDiff(sel)>=0&&joinOrder().length>1&&h("button",{class:"act",type:"button","data-share":t.id,"aria-expanded":shareFor===t.id?"true":"false",
@@ -1826,8 +1913,8 @@ function renderList(){
           h("label",{class:"sr",for:"cmt-"+t.id},"Comment on "+t.text),inp,
           h("button",{class:"btn small primary",type:"submit"},"Send")));
     }
-    const li=h("li",{class:"task "+t.status+(missed?" missed":"")+(own?" movable":""),"data-id":t.id,"data-status":t.status},check,
-      h("div",{class:"body"},h("div",{class:"trow"},h("span",{class:"text"},t.text),grip),meta,withRow,acts,extra,picker),subBox,thread);
+    const li=h("li",{class:"task "+t.status+(missed?" missed":"")+(t.kind?" "+t.kind:"")+(own?" movable":""),"data-id":t.id,"data-status":t.status},check,
+      h("div",{class:"body"},h("div",{class:"trow"},h("span",{class:"text"},t.text),grip),meta,withRow,acts,fuPick,extra,picker),subBox,thread);
     if(own)li.addEventListener("pointerdown",ev=>planDragStart(ev,li,t));
     return li;
   });
@@ -1844,7 +1931,7 @@ function renderList(){
   // Rebuilding the list would drop the caret from an edit or comment box, so put it back afterwards.
   // The same goes for a button the keyboard is on (the move handle, More, Edit), found again by its data attribute.
   const list=$("list"),act=document.activeElement,inList=act&&list.contains(act)&&act.dataset,fkey=inList?act.dataset.key:"",caret=fkey?act.selectionStart:0;
-  const held=inList&&!fkey?["grip","up","down","more","edit","share","sub","subt"].find(k=>act.dataset[k]):"",heldSel=held?'[data-'+held+'="'+act.dataset[held]+'"]':"";
+  const held=inList&&!fkey?["grip","up","down","more","edit","share","sub","subt","fu"].find(k=>act.dataset[k]):"",heldSel=held?'[data-'+held+'="'+act.dataset[held]+'"]':"";
   list.replaceChildren(...items);
   if(fkey){const el=list.querySelector('[data-key="'+fkey+'"]');if(el){el.focus();try{el.setSelectionRange(caret,caret);}catch(e){}}}
   else if(heldSel){const el=list.querySelector(heldSel);if(el)el.focus();}
@@ -1979,7 +2066,7 @@ function renderBanner(){
   const b=$("banner");
   const pending=nudges.filter(n=>n.to===me.uid&&!n.reply);
   const doing=doingOf(me.uid)[0];
-  const due=startPrompt?tasksOf(me.uid,today).find(t=>t.id===startPrompt&&t.status==="todo"):null;
+  const due=startPrompt?tasksOf(me.uid,today).find(t=>t.id===startPrompt&&t.status===(startKind==="over"?"doing":"todo")):null;
   if(!due)startPrompt="";
   const lateList=missedToday(me.uid);
   // Said in the banner when a sound was due but the browser would not play it.
@@ -2019,10 +2106,17 @@ function renderBanner(){
     // A timed task has reached its start time: one tap starts it, or push it back five minutes.
     b.classList.remove("cheer");
     const close=()=>{startPrompt="";lastPrompt=Date.now();renderBanner();};
-    const late=startKind==="missed",joint=startKind==="together";b.classList.toggle("missed",late);
+    const late=startKind==="missed",joint=startKind==="together",long=startKind==="over",spent=long?workedMin(due):0;b.classList.toggle("missed",late);
     // "missed" = it should have started a while ago: start it first, or give it a new day.
     // "together" = a buddy has just started a task we share.
-    put(b,h("strong",null,ic(joint?"users":late?"bell":"clock",24),h("span",null,joint?realName(startWho)+" started “"+due.text+"”. You're doing it together. Start yours?"
+    if(long)put(b,h("strong",null,ic("timer",24),h("span",null,"“"+due.text+"” has taken "+fmtMins(spent)+(due.mins?"; you planned "+fmtMins(due.mins):"")+". Wrap up?")),
+      quiet(),
+      h("div",{class:"row"},
+        h("button",{class:"btn",type:"button",onclick:()=>setStatus(due.id,"done")},"Done"),
+        // More time: ask again in 15 minutes, and stretch the planned length so the plan stays honest.
+        h("button",{class:"btn",type:"button",onclick:()=>{overNext[due.id]=spent+15;if(due.mins){due.mins=Math.min(600,spent+15);saveDay(today);}close();toast("15 more minutes. I'll check again then.");}},"15 more minutes"),
+        h("button",{class:"btn",type:"button",onclick:()=>setStatus(due.id,"todo")},"Take a break")));
+    else put(b,h("strong",null,ic(joint?"users":late?"bell":"clock",24),h("span",null,joint?realName(startWho)+" started “"+due.text+"”. You're doing it together. Start yours?"
       :late?"Missed: "+due.text+" (was set for "+due.time+"). Do it first?":"Time to start: "+due.text+" ("+due.time+")")),
       quiet(),
       h("div",{class:"row"},
@@ -2030,6 +2124,16 @@ function renderBanner(){
         late?h("button",{class:"btn",type:"button",onclick:()=>{const id=due.id;startPrompt="";moveTasks(today,shift(today,1),[id]);toast("Moved to tomorrow.");}},"Move to tomorrow")
           :joint?null:h("button",{class:"btn",type:"button",onclick:()=>{startSnooze={id:due.id,at:Date.now()+5*60000};close();toast("I'll ask again in 5 minutes.");}},"In 5 minutes"),
         h("button",{class:"btn",type:"button",onclick:close},"Not now")));
+    b.hidden=false;
+  }else if(remNow){
+    // A reminder is ringing; it stays until acknowledged.
+    const t=remNow.id?tasksOf(me.uid,today).find(x=>x.id===remNow.id&&x.status==="todo"):null;
+    const close=()=>{remNow=null;renderBanner();};
+    b.classList.remove("cheer");
+    put(b,h("strong",null,ic("bell",24),h("span",null,"Reminder: "+remNow.text)),quiet(),
+      h("div",{class:"row"},
+        t&&t.kind!=="meeting"?h("button",{class:"btn",type:"button",onclick:()=>{remNow=null;setStatus(t.id,"doing");}},"Start now"):null,
+        h("button",{class:"btn",type:"button",onclick:close},"OK")));
     b.hidden=false;
   }else if(selfPrompt){
     b.classList.remove("cheer");
@@ -2098,7 +2202,7 @@ async function mergeFrom(src){
         // A task still marked "in progress" on a past day, or a second one today, comes over as "to do".
         const status=t.status==="doing"&&(day!==today||to.tasks.some(x=>x.status==="doing"))?"todo":t.status;
         // A fresh id, so the copy is not mistaken for a task the two accounts are "doing together".
-        to.tasks.push({id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:status,startedAt:t.startedAt,doneAt:t.doneAt,by:t.by,sid:t.sid,subs:t.subs,pomos:t.pomos});
+        to.tasks.push({id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:status,startedAt:t.startedAt,doneAt:t.doneAt,by:t.by,sid:t.sid,kind:t.kind,rem:t.rem,log:t.log,subs:t.subs,pomos:t.pomos});
         added++;changed=true;
       }
       for(const pl of from.plays){if(!to.plays.some(x=>x.s===pl.s&&x.g===pl.g)&&to.plays.length<40){to.plays.push(pl);changed=true;}}
@@ -2261,8 +2365,15 @@ function renderCalDay(){
     timed.push({uid,rank,t,start,end:Math.min(1440,start+Math.max(t.mins,30))});});});
   timed.sort((a,b)=>a.start-b.start||a.rank-b.rank);
   calColumns(timed);
+  // The stretches people were really working, to draw as thin bars beside the plan.
+  const worked=[],mOfDay=ms=>{const x=new Date(ms);return x.getHours()*60+x.getMinutes();};
+  ids.forEach((uid,rank)=>{if(calHide.has(uid))return;tasksOf(uid,k).forEach(t=>{
+    (t.log||[]).forEach(x=>{if(dayKey(new Date(x.s))===k)worked.push({uid,rank,t,s:mOfDay(x.s),e:dayKey(new Date(x.e))===k?mOfDay(x.e):1440});});
+    if(k===today&&t.status==="doing"&&t.startedAt&&dayKey(new Date(t.startedAt))===k)worked.push({uid,rank,t,s:mOfDay(t.startedAt),e:mOfDay(Date.now()),live:true});});});
+  const lanes=[...new Set(worked.map(w=>w.uid))].sort((a,b)=>ids.indexOf(a)-ids.indexOf(b)),stripW=lanes.length?lanes.length*9+5:0;
   let lo=6,hi=22;
   timed.forEach(e=>{lo=Math.min(lo,Math.floor(e.start/60));hi=Math.max(hi,Math.floor((e.end-1)/60));});
+  worked.forEach(w=>{lo=Math.min(lo,Math.floor(w.s/60));hi=Math.max(hi,Math.floor(Math.max(w.s,w.e-1)/60));});
   if(calAdd!=null){lo=Math.min(lo,calAdd);hi=Math.max(hi,calAdd);}
   const now=new Date(),nowM=calDay===0?now.getHours()*60+now.getMinutes():-1,nowH=nowM<0?-1:Math.floor(nowM/60);
   if(nowH>=0){lo=Math.min(lo,nowH);hi=Math.max(hi,nowH);}
@@ -2277,7 +2388,7 @@ function renderCalDay(){
     const i=$("calAddText");if(i)i.focus();
   };
   const toPlan=e=>{view=e.uid;sel=calDay>=0&&calDay<=AHEAD?k:today;mode="plan";render();};
-  const lane=h("div",{class:"tg-lane"});
+  const lane=h("div",{class:"tg-lane",style:stripW?"left:"+(54+stripW)+"px":null});
   let anyRow=null;
   // Dragging an entry to a new start time. grabY = how far below the entry's top edge it was grabbed.
   const dragTime=(e,grabY)=>{
@@ -2325,7 +2436,7 @@ function renderCalDay(){
   const chip=e=>{
     const own=movable(e);
     // A <button> can't hold the drag handle in every browser, so a movable entry is a focusable element acting as one.
-    const b=h(own?"div":"button",{class:"cal-ev"+(e.t.status==="done"?" done":"")+(isMissed(e.t,k)?" missed":"")+(calSel.has(ekey(e,k))?" sel":"")+(own?" mine":""),type:own?null:"button",role:own?"button":null,tabindex:own?"0":null,"data-ek":ekey(e,k),"aria-pressed":calSelect?(calSel.has(ekey(e,k))?"true":"false"):null,style:"background:"+colorOf(e.uid),
+    const b=h(own?"div":"button",{class:"cal-ev"+(e.t.status==="done"?" done":"")+(isMissed(e.t,k)?" missed":"")+(e.t.kind==="meeting"?" meeting":"")+(calSel.has(ekey(e,k))?" sel":"")+(own?" mine":""),type:own?null:"button",role:own?"button":null,tabindex:own?"0":null,"data-ek":ekey(e,k),"aria-pressed":calSelect?(calSel.has(ekey(e,k))?"true":"false"):null,style:"background:"+colorOf(e.uid),
       "aria-label":say(e,"",own),"aria-expanded":own?(calEdit===e.t.id?"true":"false"):null,
       onclick:ev=>{if(justDragged||calPick(ev,e,k))return;if(own)openEdit(e);else toPlan(e);}},...inner(e,"",own));
     if(own){
@@ -2337,7 +2448,7 @@ function renderCalDay(){
   // A timed task: a block in the grid.
   const block=e=>{
     const own=movable(e),range=e.t.time+(e.t.mins?"–"+hmOf(e.start+e.t.mins):""),ht=Math.max(CAL_MIN,(e.end-e.start)/60*CAL_H-2);
-    const b=h(own?"div":"button",{class:"tg-ev"+(e.t.status==="done"?" done":"")+(isMissed(e.t,k)?" missed":"")+(calSel.has(ekey(e,k))?" sel":"")+(own?" mine":"")+(e.t.mins?"":" nolen")+(ht<52?" short":""),
+    const b=h(own?"div":"button",{class:"tg-ev"+(e.t.status==="done"?" done":"")+(isMissed(e.t,k)?" missed":"")+(e.t.kind==="meeting"?" meeting":"")+(calSel.has(ekey(e,k))?" sel":"")+(own?" mine":"")+(e.t.mins?"":" nolen")+(ht<52?" short":""),
       type:own?null:"button",role:own?"button":null,tabindex:own?"0":null,"data-ek":ekey(e,k),"aria-pressed":calSelect?(calSel.has(ekey(e,k))?"true":"false"):null,
       style:"background:"+colorOf(e.uid)+";top:"+px(e.start)+"px;height:"+ht+"px;left:calc("+(e.col/e.cols*100)+"% + 1px);width:calc("+(100/e.cols)+"% - 3px)",
       "aria-label":say(e,range,own),"aria-expanded":own?(calEdit===e.t.id?"true":"false"):null,
@@ -2377,6 +2488,7 @@ function renderCalDay(){
       h("label",{class:"sr",for:"calAddTime"},"Start time"),tim,
       h("label",{class:"sr",for:"calAddLen"},"How long it will take"),
       lenSelect("calAddLen",drafts["ca:len"],e=>{drafts["ca:len"]=e.target.value;},"ca:len"),
+      h("label",{class:"chk"},(()=>{const c=h("input",{type:"checkbox",id:"calAddMeet",onchange:e=>{drafts["ca:meet"]=e.target.checked?"1":"";}});c.checked=!!drafts["ca:meet"];return c;})()," Meeting"),
       h("button",{class:"btn small primary",type:"submit"},"Add"),
       calClip.length?h("button",{class:"btn small",type:"button",onclick:()=>{const v=tim.value||drafts["ca:time"]||"";calPaste(k,/^\d\d:\d\d$/.test(v)?minsOf(v):calAdd*60);}},"Paste "+calClip.length+" copied at this time"):null,
       h("button",{class:"btn small",type:"button",onclick:()=>{calAdd=null;renderCalendar();}},"Cancel")));
@@ -2393,13 +2505,16 @@ function renderCalDay(){
     h("span",{class:"hh"},pad(hr)+":00"),
     canAdd?h("button",{class:"iconbtn addslot",type:"button","aria-label":"Add something at "+pad(hr)+":00",onclick:()=>openAdd(hr*60)},ic("plus",18)):null));
   lane.append(...timed.map(block));
+  const strip=stripW?h("div",{class:"tg-work",style:"width:"+stripW+"px"},...worked.map(w=>h("span",{class:"wk"+(w.live?" live":""),role:"img",
+    title:realName(w.uid)+" worked on “"+w.t.text+"” "+hmOf(w.s)+"–"+(w.live?"now":hmOf(w.e)),"aria-label":realName(w.uid)+" worked on "+w.t.text+" from "+hmOf(w.s)+" to "+(w.live?"now":hmOf(w.e)),
+    style:"left:"+(lanes.indexOf(w.uid)*9)+"px;top:"+px(w.s)+"px;height:"+Math.max(4,px(Math.max(w.e,w.s+1))-px(w.s))+"px;background:"+colorOf(w.uid)}))):null;
   if(nowM>=0)lane.append(h("div",{class:"tg-now",id:"calNowLine","data-lo":String(lo),style:"top:"+px(nowM)+"px"}));
   // Pressing an empty spot in the grid starts a new entry at that time (to the half hour).
   if(canAdd)lane.addEventListener("click",ev=>{
     if(ev.target!==lane||justDragged)return;
     const r=lane.getBoundingClientRect();openAdd(Math.max(0,Math.min(1410,Math.floor((lo*60+(ev.clientY-r.top)/CAL_H*60)/30)*30)));
   });
-  rows.push(h("div",{class:"tg"+(canAdd?" can":""),style:"height:"+total+"px"},...hours,lane,over));
+  rows.push(h("div",{class:"tg"+(canAdd?" can":""),style:"height:"+total+"px"},...hours,strip,lane,over));
   // Keep the caret where it was if the grid is rebuilt while someone is typing in a form.
   const grid=$("calGrid"),act=document.activeElement,fkey=act&&grid.contains(act)&&act.dataset?act.dataset.key:"",caret=fkey?act.selectionStart:0;
   grid.replaceChildren(...rows);
@@ -2422,9 +2537,9 @@ function addFromCalendar(k){
   const d=myDay(k);
   if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return;}
   // A calendar entry is an ordinary task with a time, so it shows up in the plan for that day too.
-  const t={id:Math.random().toString(36).slice(2,10),text:text,time:time,mins:len,status:"todo",startedAt:0,doneAt:0,pomos:0};
+  const t={id:Math.random().toString(36).slice(2,10),text:text,time:time,mins:len,status:"todo",startedAt:0,doneAt:0,kind:drafts["ca:meet"]?"meeting":"",pomos:0};
   d.tasks.push(t);placeTimed(d,t);
-  calAdd=null;delete drafts["ca:text"];delete drafts["ca:time"];delete drafts["ca:len"];
+  calAdd=null;delete drafts["ca:text"];delete drafts["ca:time"];delete drafts["ca:len"];delete drafts["ca:meet"];
   saveDay(k);toast("Added to your plan for "+dayWords(k)+".");
 }
 // Week view: dragging one of my tasks onto another day (today or later) moves it there; its time and length stay.
@@ -2465,7 +2580,7 @@ function renderCalWeek(){
       ...evs.map(e=>{
         const done=e.t.status==="done",doing=e.t.status==="doing",missed=isMissed(e.t,k),own=e.uid===me.uid&&k>=today&&!done;   // mine, and still open: can move to another day
         const range=e.t.time?e.t.time+(e.t.mins?"–"+hmOf(Number(e.t.time.slice(0,2))*60+Number(e.t.time.slice(3))+e.t.mins):""):"";
-        const b=h(own?"div":"button",{class:"cal-ev"+(done?" done":"")+(missed?" missed":"")+(calSel.has(ekey(e,k))?" sel":"")+(own?" mine":""),type:own?null:"button",role:own?"button":null,tabindex:own?"0":null,"data-ek":ekey(e,k),"aria-pressed":calSelect?(calSel.has(ekey(e,k))?"true":"false"):null,style:"background:"+colorOf(e.uid),
+        const b=h(own?"div":"button",{class:"cal-ev"+(done?" done":"")+(missed?" missed":"")+(e.t.kind==="meeting"?" meeting":"")+(calSel.has(ekey(e,k))?" sel":"")+(own?" mine":""),type:own?null:"button",role:own?"button":null,tabindex:own?"0":null,"data-ek":ekey(e,k),"aria-pressed":calSelect?(calSel.has(ekey(e,k))?"true":"false"):null,style:"background:"+colorOf(e.uid),
           "aria-label":realName(e.uid)+": "+e.t.text+(range?" at "+range:"")+(done?", done":doing?", in progress":missed?", missed":"")+(own?". Press to open it in your plan. Drag it to another day to move it.":""),
           onclick:ev=>{if(justDragged||calPick(ev,e,k))return;view=e.uid;sel=k>=today&&k<=last?k:today;mode="plan";render();}},
           h("span",{class:"who","aria-hidden":"true"},initials(e.uid)),
@@ -2672,6 +2787,9 @@ function fireMissed(t){
   startPrompt=t.id;startKind="missed";freshBanner=true;chime();
   popup("Missed: "+t.text,"It was set for "+t.time+". Start it now, or move it.","pact-missed");render();
 }
+function ringReminder(text,id){
+  remNow={text:text,id:id||""};freshBanner=true;chime();popup("Reminder",text,"pact-remind");renderBanner();
+}
 function checkTimed(){
   if(!ready||!me)return;
   if(startSnooze&&Date.now()>=startSnooze.at){
@@ -2680,12 +2798,24 @@ function checkTimed(){
   }
   const lead=store.get("pact.lead","10"),on=lead!=="",L=Number(lead)||0,n=new Date(),nowM=n.getHours()*60+n.getMinutes();
   tasksOf(me.uid,today).forEach(t=>{
+    // "Remind me at" on a task: rings once at that time, whatever else is set.
+    if(t.rem&&t.status!=="done"){const r=minsOf(t.rem),rk=today+"|"+t.id+"|rem|"+t.rem;
+      if(nowM>=r&&nowM<=r+2&&!reminded.has(rk)){reminded.add(rk);ringReminder(t.text+(t.time?" ("+t.time+")":""),t.id);}}
+    // A task in progress that has run past its planned length (or 90 minutes without one): ask once, then every 15 more.
+    if(t.status==="doing"&&!startPrompt){const w=workedMin(t),limit=overNext[t.id]||t.mins||90;
+      if(w>=limit){overNext[t.id]=w+15;startPrompt=t.id;startKind="over";freshBanner=true;beep();
+        popup("“"+t.text.slice(0,60)+"” is taking a while",fmtMins(w)+" so far"+(t.mins?", "+fmtMins(t.mins)+" planned":"")+".","pact-over");renderBanner();}}
     if(!t.time||t.status!=="todo")return;
-    const start=minsOf(t.time),key=today+"|"+t.id+"|"+t.time;
+    const start=minsOf(t.time),key=today+"|"+t.id+"|"+t.time,meet=t.kind==="meeting";
     if(on&&L&&nowM>=start-L&&nowM<start&&!reminded.has(key+"|lead")){
       reminded.add(key+"|lead");beep();
       const msg="In "+(start-nowM)+" min: "+t.text+" ("+t.time+")";
-      toast(msg,9000);popup("Coming up",msg,"pact-lead");
+      toast(msg,9000);popup(meet?"Meeting coming up":"Coming up",msg,"pact-lead");
+    }
+    // A meeting gets the heads-up and nothing more: no "start now" prompt, no "missed".
+    if(meet){
+      if(on&&!L&&nowM>=start&&nowM<=start+2&&!reminded.has(key+"|start")){reminded.add(key+"|start");beep();toast("Meeting now: "+t.text+" ("+t.time+")",9000);popup("Meeting now",t.text,"pact-lead");}
+      return;
     }
     // A background tab is only woken about once a minute, so the start gets a two-minute window.
     if(on&&nowM>=start&&nowM<=start+2&&!reminded.has(key+"|start")){
@@ -2694,6 +2824,14 @@ function checkTimed(){
     // Still not started MISS minutes on: say so once, as it happens. (A task that was already missed when
     // the page opened is only shown as missed; a row of alerts on opening the page would help nobody.)
     if(on&&nowM>=start+MISS&&nowM<=start+MISS+2&&!reminded.has(key+"|miss")){reminded.add(key+"|miss");fireMissed(t);}
+  });
+  // My own reminders (not tied to a task): once, every day, on weekdays, or weekly.
+  const wd=n.getDay();
+  myReminders().forEach(r=>{
+    if(!r.time)return;
+    const dueToday=r.rep==="daily"||(r.rep==="weekdays"&&wd>=1&&wd<=5)||(r.rep==="weekly"&&r.wd===wd)||(r.rep==="once"&&r.day===today);
+    const at=minsOf(r.time),rk=today+"|r|"+r.id+"|"+r.time;
+    if(dueToday&&nowM>=at&&nowM<=at+2&&!reminded.has(rk)){reminded.add(rk);ringReminder(r.text);}
   });
   // Redraw when a task has tipped over into "missed" (or back) since the list was drawn.
   if(mode==="plan"&&!planDrag&&!edit&&tasksOf(view,sel).filter(t=>isMissed(t,sel)).length!==shownMissed)render();
@@ -2861,20 +2999,89 @@ async function sendNudge(kind){
 
 /* ---------- circle lifecycle ---------- */
 function stopAll(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];ready=false;members={};days={};nudges=[];comments={};props=[];nudgedTasks.clear();chat=[];dms=[];dmSent=[];dmGot=[];dmOff=true;chatWith="all";chatEdit=null;callDone.clear();edit=null;mode="plan";calOff=0;calDay=0;calAdd=null;calEdit=null;calDrag=false;calSelect=false;calClip=[];calSel.clear();addDateFor="";openMore.clear();calView="day";calHide.clear();openThreads.clear();pomoEls=null;$("streakBadge").hidden=true;$("meBtn").hidden=true;}
+/* ---------- my private document: circles and reminders ---------- */
+const userRef=()=>doc(db,"users",me.uid);
+const REPS={once:"Once",daily:"Every day",weekdays:"Weekdays",weekly:"Weekly"};
+function cleanRems(a){
+  return (Array.isArray(a)?a:[]).filter(r=>r&&typeof r==="object").slice(0,30).map(r=>({id:String(r.id||"").slice(0,12)||Math.random().toString(36).slice(2,10),
+    text:String(r.text||"").replace(/\s+/g," ").trim().slice(0,80),time:/^\d\d:\d\d$/.test(r.time)?r.time:"",rep:REPS[r.rep]?r.rep:"once",
+    day:/^\d{4}-\d\d-\d\d$/.test(r.day)?r.day:"",wd:Number(r.wd)>=0&&Number(r.wd)<=6?Number(r.wd):0}))
+    .filter(r=>r.text&&r.time&&!(r.rep==="once"&&r.day<today));   // a one-off reminder whose day has passed is dropped
+}
+function cleanCircles(c){
+  const o=c&&typeof c==="object"?c:{};
+  return Object.keys(o).filter(id=>/^[A-Za-z0-9]{10,40}$/.test(id)&&o[id]).map(id=>({id,name:String(o[id].name||"Circle").slice(0,40),at:Number(o[id].at)||0})).sort((a,b)=>b.at-a.at);
+}
+const localRems=()=>{try{return cleanRems(JSON.parse(store.get("pact.rem","[]")));}catch(e){return [];}};
+const myReminders=()=>userOff?localRems():userDoc.reminders;
+function watchUser(){
+  if(userUnsub)userUnsub();
+  let first=true;
+  userUnsub=onSnapshot(userRef(),snap=>{
+    const x=snap.data()||{};userOff=false;
+    userDoc={circles:cleanCircles(x.circles),reminders:cleanRems(x.reminders)};
+    // Reminders made on this device before the account could hold them move to the account once.
+    if(first&&!userDoc.reminders.length&&localRems().length){userDoc.reminders=localRems();setDoc(userRef(),{reminders:userDoc.reminders},{merge:true}).catch(()=>{});}
+    first=false;store.set("pact.rem",JSON.stringify(userDoc.reminders));
+    renderMine();
+  },()=>{userOff=true;userDoc={circles:[],reminders:[]};renderMine();});
+}
+async function saveReminders(list){
+  list=cleanRems(list);store.set("pact.rem",JSON.stringify(list));
+  if(userOff){renderMine();return;}
+  userDoc.reminders=list;renderMine();
+  try{await setDoc(userRef(),{reminders:list},{merge:true});}catch(e){note("Couldn't save that reminder. Try again.");}
+}
+// Remember this circle on my account, so signing in anywhere brings it back; forget it when I leave.
+const rememberCircle=()=>setDoc(userRef(),{circles:{[gid]:{name:String((group&&group.name)||"Circle").slice(0,40),at:Date.now()}}},{merge:true}).catch(()=>{});
+const forgetCircle=id=>{if(id)updateDoc(userRef(),{["circles."+id]:deleteField()}).catch(()=>{});};
+async function loadCircles(){try{const d=await getDoc(userRef());return cleanCircles((d.data()||{}).circles);}catch(e){return [];}}
+function openCircle(id){
+  if(!id||id===gid&&!$("app").hidden)return;
+  stopAll();store.set("pact.gid",id);try{history.replaceState(null,"","?g="+id);}catch(e){}
+  enter();
+}
+// Everything on screen that comes from my private document.
+function renderMine(){
+  const cs=userDoc.circles;
+  $("homeCircles").hidden=!cs.length;
+  put($("homeCircleList"),...cs.map(c=>h("button",{class:"chip",type:"button",onclick:()=>openCircle(c.id)},c.name)));
+  const sw=$("circleSel"),others=cs.filter(c=>c.id!==gid);
+  sw.hidden=!(gid&&others.length);
+  if(!sw.hidden){put(sw,h("option",{value:gid},"Switch circle…"),...others.map(c=>h("option",{value:c.id},c.name)));sw.value=gid;}
+  const rs=myReminders().slice().sort((a,b)=>a.time.localeCompare(b.time));
+  put($("remList"),...rs.map(r=>h("li",null,h("b",null,r.time),h("span",null,r.text),
+    h("small",null,r.rep==="weekly"?"Every "+new Date(2024,0,7+r.wd).toLocaleDateString(undefined,{weekday:"long"}):r.rep==="once"?(r.day===today?"Today":dayName(r.day,true)):REPS[r.rep]),
+    h("button",{class:"act icon danger",type:"button","aria-label":"Delete the reminder: "+r.text,onclick:()=>saveReminders(myReminders().filter(x=>x.id!==r.id))},ic("x",14)))));
+  $("remHint").textContent=(userOff?"Saved on this device. ":"Saved with your account and only visible to you, so they follow you to your other devices. ")+"Reminders ring while Pact is open, also in a background tab.";
+}
+function addReminder(){
+  const text=$("remText").value.replace(/\s+/g," ").trim().slice(0,80),time=$("remTime").value,rep=$("remRep").value;
+  if(!text||!/^\d\d:\d\d$/.test(time))return;
+  const n=new Date(),past=minsOf(time)<=n.getHours()*60+n.getMinutes(),day=rep==="once"?(past?shift(today,1):today):"";
+  if(myReminders().length>=30){toast("30 reminders is the limit. Delete one first.");return;}
+  saveReminders(myReminders().concat({id:Math.random().toString(36).slice(2,10),text,time,rep,day,wd:n.getDay()}));
+  $("remText").value="";$("remTime").value="";
+  toast(rep==="once"?"I'll remind you "+(past?"tomorrow":"today")+" at "+time+".":"Reminder added: "+REPS[rep].toLowerCase()+" at "+time+".",5000);
+}
 function goHome(msg){stopAll();
   // Forget the saved circle only if it is the one that just failed; another tab may be using a different one.
   if(store.get("pact.gid","")===gid)store.set("pact.gid","");
   gid="";group=null;
   try{history.replaceState(null,"",location.pathname);}catch(e){}
   $("createName").value=cleanName(me&&me.displayName);
-  const m=$("homeMsg");m.textContent=msg||"";m.hidden=!msg;show("home");}
+  const m=$("homeMsg");m.textContent=msg||"";m.hidden=!msg;show("home");renderMine();}
 async function enter(){
   show("boot");$("bootMsg").textContent="Loading…";
   gid=new URLSearchParams(location.search).get("g")||store.get("pact.gid","");
-  if(!/^[A-Za-z0-9]{10,40}$/.test(gid)){goHome("");return;}
+  if(!/^[A-Za-z0-9]{10,40}$/.test(gid)){
+    // Nothing remembered in this browser: use my account's list. One circle opens straight away; several are offered.
+    const mineC=await loadCircles();
+    if(mineC.length===1)gid=mineC[0].id;else{goHome("");return;}
+  }
   try{
     const g=await getDoc(doc(db,"groups",gid));
-    if(!g.exists()){goHome("That invite link doesn't match a circle. Ask for a fresh link, or start your own.");return;}
+    if(!g.exists()){forgetCircle(gid);goHome("That invite link doesn't match a circle. Ask for a fresh link, or start your own.");return;}
     group=g.data();
     const m=await getDoc(ref("members",me.uid));
     if(!m.exists()){
@@ -2888,12 +3095,13 @@ function start(){
   stopAll();view=me.uid;sel=today;
   store.set("pact.gid",gid);
   try{history.replaceState(null,"","?g="+gid);}catch(e){}
-  show("app");render();
+  rememberCircle();
+  show("app");render();renderMine();
   const fail=()=>note("Lost the connection to the circle. Reload the page to reconnect.");
   let firstMembers=true;
   unsubs.push(onSnapshot(col("members"),snap=>{
     const m={};snap.forEach(d=>{m[d.id]=cleanMember(d.data());});
-    if(!m[me.uid]&&!snap.metadata.fromCache){goHome(firstMembers?"":"You're no longer in that circle.");return;}
+    if(!m[me.uid]&&!snap.metadata.fromCache){forgetCircle(gid);goHome(firstMembers?"":"You're no longer in that circle.");return;}
     firstMembers=false;members=m;
     renderProfileForm();
     render();
@@ -3047,7 +3255,7 @@ function wire(){
   $("stuckForm").addEventListener("submit",e=>{e.preventDefault();sendStuck();});
   $("inviteBtn").addEventListener("click",()=>copyText(location.origin+location.pathname+"?g="+gid,$("inviteStatus"),"Invite link copied. Anyone who opens it can join this circle, so send it only to your buddies."));
   $("addLenSlot").replaceWith(lenSelect("addLen",0));
-  $("addForm").addEventListener("submit",e=>{e.preventDefault();const i=$("addInput"),l=$("addLen"),dt=$("addDate"),tm=$("addTime");if(!i.value.trim())return;if(mine())addTask(i.value,l.value,dt.value,tm.value);else suggestTask(i.value,l.value,dt.value,tm.value);i.value="";l.value="0";tm.value="";dt.value=sel;i.focus();});
+  $("addForm").addEventListener("submit",e=>{e.preventDefault();const i=$("addInput"),l=$("addLen"),dt=$("addDate"),tm=$("addTime");if(!i.value.trim())return;if(mine()){addTask(i.value,l.value,dt.value,tm.value,$("addMeet").checked);$("addMeet").checked=false;}else suggestTask(i.value,l.value,dt.value,tm.value);i.value="";l.value="0";tm.value="";dt.value=sel;i.focus();});
   $("meBtn").addEventListener("click",()=>{
     view=me.uid;sel=today;mode="plan";render();
     const d=$("settings");d.open=true;d.scrollIntoView({block:"start"});d.querySelector("summary").focus();
@@ -3055,6 +3263,11 @@ function wire(){
   $("tabPlan").addEventListener("click",()=>{mode="plan";render();});
   $("tabCal").addEventListener("click",()=>{mode="calendar";render();});
   $("tabGames").addEventListener("click",()=>{mode="games";render();});
+  $("circleSel").addEventListener("change",e=>openCircle(e.target.value));
+  $("remForm").addEventListener("submit",e=>{e.preventDefault();addReminder();});
+  // On a computer, Chrome and Edge can install Pact as its own window, which keeps reminders running without a browser tab.
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("installBtn").hidden=false;});
+  $("installBtn").addEventListener("click",async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;$("installBtn").hidden=true;});
   let mergeArmed="";
   $("mergeBtn").addEventListener("click",e=>{
     const src=$("mergeFrom").value;if(!src)return;
@@ -3117,7 +3330,7 @@ function wire(){
   let leaveArmed=false;
   $("leaveBtn").addEventListener("click",async e=>{
     if(!leaveArmed){leaveArmed=true;e.target.textContent="Tap again to leave";setTimeout(()=>{leaveArmed=false;e.target.textContent="Leave this circle";},5000);return;}
-    try{const r=ref("members",me.uid);stopAll();await deleteDoc(r);}catch(err){}
+    try{const r=ref("members",me.uid);forgetCircle(gid);stopAll();await deleteDoc(r);}catch(err){}
     goHome("You left the circle.");
   });
   $("selfEvery").value=store.get("pact.self","25");
@@ -3220,7 +3433,9 @@ if(!cfg||!cfg.apiKey||/PASTE/i.test(cfg.apiKey)){show("setup");}
 else{
   const fb=initializeApp(cfg);auth=getAuth(fb);db=getFirestore(fb);
   wire();
-  onAuthStateChanged(auth,u=>{me=u;if(!u){stopAll();show("signin");}else enter();});
+  onAuthStateChanged(auth,u=>{me=u;
+    if(!u){if(userUnsub){userUnsub();userUnsub=null;}userOff=true;userDoc={circles:[],reminders:[]};stopAll();show("signin");}
+    else{watchUser();enter();}});
 }
 </script>
 </body>

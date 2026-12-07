@@ -65,6 +65,31 @@ exactly what you see, look for the closest match.
   for you" with Accept and Decline; only an accepted one goes into their
   plan, tagged with who it came from. You see Waiting, Accepted or Declined
   under their list and can withdraw a suggestion.
+- **Meetings.** Tick "Meeting" when adding or editing a task (also in the
+  calendar's add form). A meeting is striped in the plan and the calendar,
+  gets the heads-up before it starts and nothing else: no "start now" prompt
+  and it is never marked Missed. "Pick one thing" does not offer meetings.
+- **Time worked and "taking too long".** Pact keeps the stretches a task was
+  really in progress. The task shows the total ("42 min worked", in red when
+  it is over the planned length), and the calendar's Day view draws the
+  stretches as thin bars at the left edge. When a task in progress passes its
+  planned length, or 90 minutes if it has none, a prompt asks whether to wrap
+  up: Done, 15 more minutes, or Take a break.
+- **Follow-ups.** More → "Done, follow up later" (or "Follow up" on a
+  finished task) puts a "Follow up: …" task on a later day: tomorrow, in 2 or
+  3 days, or in a week. On that day it offers "Got a reply", which closes it,
+  and "Again", which sets the next one.
+- **Reminders for things.** "Remind me at" in a task's edit form rings at
+  that time on the task's day. Under Your profile → My reminders you can add
+  reminders that are not tasks, once or repeating (every day, weekdays,
+  weekly). They are private: saved with your account and visible only to
+  you. All reminders ring while Pact is open; on a computer, "Install Pact as
+  an app" keeps it running in its own window without a browser tab.
+- **Your circles follow your account.** The circles you are in are kept with
+  your account, so signing in with Google on a new device shows them without
+  the invite link, and a "Switch circle" box appears in the header when you
+  are in more than one. This and the saved reminders need the `users`
+  section of `firestore.rules` to be published (setup step 3).
 - **Two tasks at once.** Up to two tasks can be in progress at the same time
   (laundry running while you write). The card at the top shows both, each
   with Done and Not now; a third is refused until one is finished or put
