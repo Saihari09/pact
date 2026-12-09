@@ -66,9 +66,35 @@ exactly what you see, look for the closest match.
   plan, tagged with who it came from. You see Waiting, Accepted or Declined
   under their list and can withdraw a suggestion.
 - **Meetings.** Tick "Meeting" when adding or editing a task (also in the
-  calendar's add form). A meeting is striped in the plan and the calendar,
-  gets the heads-up before it starts and nothing else: no "start now" prompt
-  and it is never marked Missed. "Pick one thing" does not offer meetings.
+  calendar's add form). A meeting is striped in the plan and the calendar
+  and runs on the clock: there is no Start button. You get the heads-up
+  before it and a reminder as it begins, which stays until you press OK.
+  While it is on, your card and your chip say "In a meeting". When its time
+  is up (half an hour if no length is set) Pact ticks it off and logs the
+  time, so it counts as time worked and shows in the calendar; a meeting
+  from an earlier day is closed the next time you open Pact. "It ended
+  early" on the card logs only the part that happened. If you reopen a
+  meeting after it ended (it didn't take place), Pact leaves it alone from
+  then on. A meeting is never marked Missed and "Pick one thing" does not
+  offer it.
+- **A meeting's link or place.** With "Meeting" ticked, a box takes the
+  meeting's link or where it is held. A web address (https only) becomes a
+  Join button on the task, on the "In a meeting" card and on the "Meeting
+  now" reminder; anything else ("Room 4, in person") is shown as the place.
+  Everyone in the circle sees it.
+- **Repeating tasks and meetings.** The add form and the edit form have a
+  "Repeats" choice: every day, on weekdays, every week, every 2 weeks or
+  every month. The rule is kept in your private account document
+  (`users/<you>`, field `repeats`); the tasks are ordinary tasks that Pact
+  writes into your plan up to two weeks ahead, each time you open it.
+  Removing one removes only that one. Editing one offers "Change this one
+  only" or "Change this and later ones". "Stop repeating" (under More, or
+  "Doesn't repeat" in the edit form) ends the rule and removes the later
+  ones you had not started. Buddies see the tasks, not the rule.
+- **The guide.** The first time someone lands in a circle on a device, a
+  "How Pact works" guide opens: four steps to start, then every feature by
+  area. The ? button at the top opens it again, and the sign-in page links
+  to it.
 - **Time worked and "taking too long".** Pact keeps the stretches a task was
   really in progress. The task shows the total ("42 min worked", in red when
   it is over the planned length), and the calendar's Day view draws the

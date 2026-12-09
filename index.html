@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Pact · Pair &amp; Act</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='2' y='6' width='44' height='40' rx='14' fill='%23B45309'/%3E%3Crect x='2' y='2' width='44' height='40' rx='14' fill='%23FBBF24'/%3E%3Cg fill='none' stroke-width='5.6' stroke-linecap='round'%3E%3Cpath d='M21.5 30.5L33 16.5' stroke='%23291600'/%3E%3Cpath d='M14.6 23.6l6.9 6.9' stroke='%23fff'/%3E%3C/g%3E%3Ccircle cx='36.4' cy='10.6' r='3.5' fill='%23291600'/%3E%3Ccircle cx='11.6' cy='17' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23FFFBEB'/%3E%3Cg transform='translate(4.3 4.3) scale(.82)' fill='none' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M31.72 8.85A17 17 0 0 1 31.72 39.15' stroke='%23F59E0B'/%3E%3Cpath d='M16.28 39.15A17 17 0 0 1 16.28 8.85' stroke='%23059669'/%3E%3Cpath d='M17.3 24.6l4.6 4.6 8.8-10.3' stroke='%230F172A' stroke-width='4.6'/%3E%3Ccircle cx='24' cy='7' r='3.5' fill='%23F59E0B' stroke='none'/%3E%3Ccircle cx='24' cy='41' r='3.5' fill='%23059669' stroke='none'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Pact">
@@ -95,10 +95,10 @@ code{background:var(--bg2);border-radius:6px;padding:1px 6px;font-size:.9em}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
 .logo{display:inline-flex;align-items:center;gap:12px;color:var(--ink)}
 .logo-mark{flex:none}
-.logo-mark .lm-edge{fill:var(--hero-edge)} .logo-mark .lm-tile{fill:var(--hero)}
-.logo-mark path{fill:none;stroke-width:5.6;stroke-linecap:round}
-.logo-mark path.lm-a{stroke:#FFFFFF} .logo-mark circle.lm-a{fill:#FFFFFF}
-.logo-mark path.lm-b{stroke:#291600} .logo-mark circle.lm-b{fill:#291600}
+.logo-mark path{fill:none;stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round}
+.logo-mark path.lm-a{stroke:#F59E0B} .logo-mark circle.lm-a{fill:#F59E0B}
+.logo-mark path.lm-b{stroke:var(--accent)} .logo-mark circle.lm-b{fill:var(--accent)}
+.logo-mark path.lm-t{stroke:var(--ink);stroke-width:4.6}
 .logo-txt{display:flex;flex-direction:column;gap:4px}
 .logo-txt b{font:700 25px/1 var(--display);letter-spacing:.07em}
 .logo-txt small{font:800 12px/1 var(--body);letter-spacing:.08em;color:var(--muted)}
@@ -395,6 +395,10 @@ form.cal-add input[type=time],form.cal-add select{flex:0 0 auto;width:auto;min-h
 .c-main input[type=text]{flex:1 1 auto;min-width:0}
 .c-when{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .c-when input,.c-when select{width:auto;flex:0 1 auto;min-height:44px;font-size:15px}
+.c-when #addWhere{flex:1 1 260px}
+form.eform input.wherebox{flex:1 1 100%}
+form.eform input[type=time]{flex:0 0 auto}
+.act.join{color:var(--on-accent-soft);background:var(--accent-soft);border-radius:10px}
 .c-lbl{display:inline-flex;align-items:center;gap:6px;font:700 14px/1.2 var(--body);color:var(--muted);margin-right:2px}
 /* section headings */
 .hd2{display:flex;align-items:center;gap:10px}
@@ -575,6 +579,8 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
   .narrow{display:revert!important}
   .wide{display:none!important}
   body{font-size:16px}
+  /* the top bar: logo, streak, profile, guide and theme have to fit in one row */
+  .bar{gap:8px}.logo{gap:8px}.logo-mark{width:38px;height:38px}.bar-actions{gap:6px}.streak-badge{padding:0 10px;white-space:nowrap}
   /* the three views and the chat become a bar at the bottom of the screen, as in an app */
   #mainTabs{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;border-radius:0;
     padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.1)}
@@ -607,6 +613,35 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
   .game-grid{grid-template-columns:1fr}
   .cal-nav{gap:6px}
 }
+/* the guide: what Pact does and how to start, shown once to newcomers and behind the ? button */
+dialog.guide{border:2px solid var(--line);border-radius:var(--r-lg);background:var(--card);color:var(--ink);padding:0;width:min(680px,calc(100vw - 24px));max-height:min(88vh,860px);box-shadow:var(--shadow);overflow:hidden}
+dialog.guide[open]{display:flex;flex-direction:column}
+dialog.guide::backdrop{background:rgba(15,23,42,.55)}
+.g-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 12px;border-bottom:2px solid var(--line)}
+.g-head>div{display:flex;flex-direction:column;gap:6px}
+.g-head h2{font-size:26px;font-weight:700}
+.g-body{overflow-y:auto;padding:16px 20px 16px;display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain}
+.g-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:gs}
+.g-steps li{counter-increment:gs;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.g-steps li::before{content:counter(gs);width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--amber-soft);color:var(--on-amber-soft);font:700 19px/1 var(--display)}
+.g-steps b{display:block;font-size:17px}
+.g-steps span{color:var(--muted);font-size:15px}
+.g-more{display:flex;flex-direction:column;gap:8px}
+.g-more details{border:2px solid var(--line);border-radius:var(--r-sm);background:var(--bg)}
+.g-more summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px;cursor:pointer;font-weight:800;list-style:none;border-radius:var(--r-sm)}
+.g-more summary::-webkit-details-marker{display:none}
+.g-more summary>span:first-child{display:grid;color:var(--link)}
+.g-more summary .chev{margin-left:auto;display:grid;transition:transform var(--base) ease}
+.g-more ul{list-style:disc;margin:0;padding:2px 16px 14px 34px;display:flex;flex-direction:column;gap:7px;font-size:15px}
+.g-more li b{font-weight:800}
+.g-foot span{flex:1;min-width:0}.g-foot .btn{flex:none}
+.g-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:2px solid var(--line)}
+@media (max-width:640px){
+  dialog.guide{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0;border-width:0}
+  .g-head{padding:16px 16px 10px}.g-body{padding:14px 16px 14px}.g-foot{padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  .g-head h2{font-size:23px}
+}
+@media (max-width:359px){.logo-txt{display:none}}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -617,18 +652,18 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
 
   <header class="bar">
     <span class="logo">
-      <!-- Two people leaning together make one tick: pair, then act. -->
+      <!-- Two people make a circle around a tick: pair, then act. -->
       <svg class="logo-mark" viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
-        <rect class="lm-edge" x="2" y="6" width="44" height="40" rx="14"/>
-        <rect class="lm-tile" x="2" y="2" width="44" height="40" rx="14"/>
-        <path class="lm-b" d="M21.5 30.5L33 16.5"/><circle class="lm-b" cx="36.4" cy="10.6" r="3.5"/>
-        <path class="lm-a" d="M14.6 23.6l6.9 6.9"/><circle class="lm-a" cx="11.6" cy="17" r="3.5"/>
+        <path class="lm-a" d="M31.72 8.85A17 17 0 0 1 31.72 39.15"/><circle class="lm-a" cx="24" cy="7" r="3.5"/>
+        <path class="lm-b" d="M16.28 39.15A17 17 0 0 1 16.28 8.85"/><circle class="lm-b" cx="24" cy="41" r="3.5"/>
+        <path class="lm-t" d="M17.3 24.6l4.6 4.6 8.8-10.3"/>
       </svg>
       <span class="logo-txt"><b>PACT</b><small>Pair &amp; Act</small></span>
     </span>
     <div class="bar-actions">
       <span class="streak-badge" id="streakBadge" hidden></span>
       <button class="iconbtn" id="meBtn" type="button" aria-label="Open your profile" hidden></button>
+      <button class="iconbtn" id="helpBtn" type="button" aria-label="How Pact works" title="How Pact works" data-ic="help"></button>
       <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch to dark theme"></button>
     </div>
   </header>
@@ -656,6 +691,7 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
       <button class="btn" id="anonBtn" type="button">Use just a name</button>
     </div>
     <p class="muted">Google keeps your plan on all your devices. "Just a name" stays in this browser only.</p>
+    <p class="muted"><button class="linkbtn" type="button" data-guide>See everything Pact can do</button></p>
     <p class="muted" id="signinMsg" aria-live="polite"></p>
   </section>
 
@@ -764,7 +800,7 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
         <div class="chips" id="calLegend" role="group" aria-label="Show or hide people"></div>
         <div class="cal-bar" id="calBar" hidden></div>
         <div class="cal-grid" id="calGrid"></div>
-        <p class="muted">Everyone's plans in one place, from a month back to two months ahead. In the Day view a task with a time is a block as tall as its length. Press + or an empty spot to add an appointment; it goes into your plan for that day too. Your own blocks: drag one to another time, drag its bottom edge to change the length, or press it and type both. In the Week view, drag one of your tasks onto another day to move it. On a phone, drag by the six dots. Pressing someone else's task opens their plan. Striped blocks are meetings. The thin bars at the left edge show when people were really working on a task. To copy tasks, press Select, press the tasks you want (yours or a buddy's), press Copy, then paste them into any day from today on.</p>
+        <p class="muted">Everyone's plans in one place, from a month back to two months ahead. In the Day view a task with a time is a block as tall as its length. Press + or an empty spot to add an appointment; it goes into your plan for that day too. Your own blocks: drag one to another time, drag its bottom edge to change the length, or press it and type both. In the Week view, drag one of your tasks onto another day to move it. On a phone, drag by the six dots. Pressing someone else's task opens their plan. Striped blocks are meetings; each is ticked off on its own when its time is up. The thin bars at the left edge show when people were really working on a task. To copy tasks, press Select, press the tasks you want (yours or a buddy's), press Copy, then paste them into any day from today on.</p>
       </section>
 
       <div class="cols" id="planView">
@@ -793,7 +829,7 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
                   <input type="text" id="addInput" maxlength="120" placeholder="What will you do?">
                   <button class="btn primary" type="submit" data-ic="plus"><span id="addBtnTxt">Add</span></button>
                 </div>
-                <button class="linkbtn narrow" id="whenBtn" type="button" aria-expanded="false" aria-controls="cWhen">Set a date, time or length</button>
+                <button class="linkbtn narrow" id="whenBtn" type="button" aria-expanded="false" aria-controls="cWhen">Set a date, time, length or repeat</button>
                 <div class="c-when" id="cWhen">
                   <span class="c-lbl" data-ic="clock">Schedule it (optional)</span>
                   <label class="sr" for="addDate">Date</label>
@@ -802,7 +838,11 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
                   <input type="time" id="addTime">
                   <label class="sr" for="addLen">How long it will take</label>
                   <span id="addLenSlot"></span>
-                  <label class="chk"><input type="checkbox" id="addMeet"> Meeting</label>
+                  <label class="sr" for="addRep">Repeats</label>
+                  <select id="addRep"><option value="">Doesn't repeat</option><option value="daily">Every day</option><option value="weekdays">On weekdays</option><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Every month</option></select>
+                  <label class="chk" id="addMeetLbl"><input type="checkbox" id="addMeet"> Meeting</label>
+                  <label class="sr" for="addWhere">Meeting link, or where it is</label>
+                  <input type="text" id="addWhere" maxlength="300" autocapitalize="off" spellcheck="false" placeholder="Meeting link, or a place (Room 4, in person)" hidden>
                 </div>
               </form>
               <p class="hint" id="addHint" style="margin-top:8px" aria-live="polite">Leave the time empty for a task you can do any time. You can also just type it: <em>Call the bank 14:30 20m fri</em>.</p>
@@ -974,6 +1014,100 @@ hr{border:0;border-top:2px solid var(--line);margin:2px 0;width:100%}
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<dialog class="guide" id="guide" aria-labelledby="guideTitle">
+  <div class="g-head">
+    <div><h2 id="guideTitle">How Pact works</h2>
+    <p class="muted">You say what you'll do today. Your buddies see you do it, and you see them.</p></div>
+    <button class="iconbtn" id="guideX" type="button" aria-label="Close the guide" data-ic="x"></button>
+  </div>
+  <div class="g-body" id="guideBody" tabindex="0">
+    <h3>Start here</h3>
+    <ol class="g-steps">
+      <li><div><b>Write today's plan</b><span>Type a task and press Add. Three things is plenty. A time and a length can go right in the words: <em>Call the bank 14:30 20m</em>.</span></div></li>
+      <li><div><b>Start one, then finish it</b><span>Press Start on a task, or “Start this now” on the yellow card at the top. Press Done when it's finished. Your buddies see both.</span></div></li>
+      <li><div><b>Look in on your buddies</b><span>Tap a name at the top to see that person's plan. Send a nudge if they're stalling, or a cheer when they're moving.</span></div></li>
+      <li><div><b>Bring people in</b><span>Press “Copy invite link” and send it to the people you want in your circle. They open it, type a name and they're in.</span></div></li>
+    </ol>
+    <h3>Everything else</h3>
+    <div class="g-more">
+      <details>
+        <summary><span data-ic="check"></span>Tasks<span class="chev" data-ic="down"></span></summary>
+        <ul>
+          <li><b>Time and length.</b> A task with a time rings when it's due and turns red (“Missed”) if you haven't started 15 minutes later. Missed tasks are offered first.</li>
+          <li><b>Two at once.</b> Up to two tasks can be in progress together. The time you really spend on each is counted.</li>
+          <li><b>Focus timer.</b> Press Focus on a task for a 15, 25 or 50 minute block with a break after it.</li>
+          <li><b>Checklist.</b> More → “Add a checklist” puts a list under a task (a grocery list under “Groceries”). Finishing the task ticks the lot.</li>
+          <li><b>Meetings.</b> Tick “Meeting” when you add or edit a task with a time. You're reminded before it and as it begins; when its time is up Pact ticks it off and logs the time, without you pressing anything. Add the meeting's link for a Join button, or type where it is (“Room 4”, “in person”).</li>
+          <li><b>Repeating.</b> Pick “Every day”, “On weekdays”, “Every week”, “Every 2 weeks” or “Every month” when you add or edit a task or a meeting. Pact puts it into your plan two weeks ahead. Remove one and only that one goes; “Stop repeating” under More ends it.</li>
+          <li><b>Follow-ups.</b> Sent a message and waiting for an answer? “Follow up” puts a reminder task on a later day.</li>
+          <li><b>Remind me at.</b> Edit a task to set a time for a reminder about it.</li>
+          <li><b>Moving things.</b> Drag a task up or down, or onto another day in the row of days. On a phone, drag it by the six dots. “Move to tomorrow” is under More.</li>
+          <li><b>Other days.</b> Plan up to two months ahead: pick a day in the row of days, or end a task with a day, like <em>fri</em>.</li>
+        </ul>
+      </details>
+      <details>
+        <summary><span data-ic="calendar"></span>Calendar<span class="chev" data-ic="down"></span></summary>
+        <ul>
+          <li><b>Everyone in one place.</b> The Circle calendar shows the whole circle's plans, one colour per person, by day or by week.</li>
+          <li><b>Change a time.</b> In the Day view, drag one of your blocks to a new time, or drag its bottom edge to make it longer or shorter.</li>
+          <li><b>Change the day.</b> In the Week view, drag a task onto another day.</li>
+          <li><b>Copy tasks.</b> Press Select, pick tasks (yours or a buddy's), press Copy, then paste them into any day from today on.</li>
+          <li><b>Add from here.</b> Press + or an empty spot in the Day view to add an appointment.</li>
+        </ul>
+      </details>
+      <details>
+        <summary><span data-ic="users"></span>Your buddies<span class="chev" data-ic="down"></span></summary>
+        <ul>
+          <li><b>Nudge and cheer.</b> Open a buddy's plan and send a nudge or a cheer, with a note if you like. Each task has its own Nudge button too. They answer with one tap.</li>
+          <li><b>Comment.</b> Press Comment on any task, yours or theirs.</li>
+          <li><b>Suggest a task.</b> On a buddy's plan, type a task and send it. It goes into their plan only if they accept.</li>
+          <li><b>Do one together.</b> Press Join on a buddy's task, or More → “Do it together” on yours. You each keep your own copy and see how the other is doing.</li>
+          <li><b>See progress.</b> The rings at the top fill as each person gets through the day. Streaks and the last four weeks are in the side panel.</li>
+        </ul>
+      </details>
+      <details>
+        <summary><span data-ic="chat"></span>Chat and calls<span class="chev" data-ic="down"></span></summary>
+        <ul>
+          <li><b>Circle chat.</b> Short messages everyone in the circle sees. You can edit or delete your own.</li>
+          <li><b>Private messages.</b> Pick a person above the chat to talk to them alone.</li>
+          <li><b>I'm stuck.</b> One button tells the circle you'd like a quick call and opens your Google Meet. Save your Meet link once and it's one click from then on.</li>
+        </ul>
+      </details>
+      <details>
+        <summary><span data-ic="play"></span>Games<span class="chev" data-ic="down"></span></summary>
+        <ul>
+          <li><b>Games hub.</b> The games your circle plays, each one click away. Add your own with “Add a game”.</li>
+          <li><b>Time played.</b> Opening a game starts a timer; press “I'm done” when you finish. The hub shows how many days and how long each of you played this week.</li>
+          <li><b>Invite.</b> “Invite the circle” asks everyone to come and play.</li>
+        </ul>
+      </details>
+      <details>
+        <summary><span data-ic="bell"></span>Reminders and sound<span class="chev" data-ic="down"></span></summary>
+        <ul>
+          <li><b>Where they are.</b> Open “Your profile” to set them up: the heads-up before a timed task, the “Still on it?” check, sounds, and notifications on this device.</li>
+          <li><b>My reminders.</b> Reminders for anything, once or repeating: “stretch” every day at 15:00.</li>
+          <li><b>Pact has to be open.</b> Sounds and notifications work while Pact is open in a tab, even in the background. For times when it's closed, use a task's “Add to calendar” link.</li>
+          <li><b>As an app.</b> On a computer, “Install Pact as an app” in your profile gives it its own window. On a phone, add it to the Home Screen from the browser's share or menu button.</li>
+        </ul>
+      </details>
+      <details>
+        <summary><span data-ic="target"></span>Your account<span class="chev" data-ic="down"></span></summary>
+        <ul>
+          <li><b>Google or just a name.</b> With Google your plan and your circles follow you to every device. “Just a name” stays in this one browser.</li>
+          <li><b>More than one circle.</b> Join or start as many as you like and switch between them under the circle's name.</li>
+          <li><b>Joined twice?</b> “Have two accounts in this circle?” in your profile copies the other account's tasks into this one.</li>
+          <li><b>Your goal.</b> Add a one-line goal and focus areas in your profile so buddies know what to cheer for.</li>
+          <li><b>Light or dark.</b> The sun or moon button at the top switches the look.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+  <div class="g-foot">
+    <span class="muted">Open this again any time with the ? button at the top.</span>
+    <button class="btn primary" id="guideOk" type="button">Got it</button>
+  </div>
+</dialog>
+
 <script src="config.js"></script>
 <script>
 setTimeout(function(){if(!window.__pactBooted){var m=document.getElementById("bootMsg");if(m)m.textContent="This is taking too long. Check your connection and reload.";}},9000);
@@ -1023,6 +1157,9 @@ const ICONS={
   chat:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   edit:"M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z",
   target:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+  pin:"M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21zM12 8.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+  repeat:"M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3",
+  help:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.4 9.3a2.7 2.7 0 1 1 4.1 2.3c-.9.55-1.5 1.1-1.5 2.1M12 17h.01",
   users:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
 };
 function ic(name,size){
@@ -1058,7 +1195,21 @@ function dayName(k,long){
 }
 function ago(ts){const m=Math.max(0,Math.round((Date.now()-ts)/60000));
   if(m<1)return "just now";if(m<60)return m+" min ago";const hr=Math.floor(m/60);return hr+" h "+(m%60)+" min ago";}
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+
+/* ---------- the guide ---------- */
+// Shown once on this device the first time someone lands in a circle, and whenever the ? button is pressed.
+function openGuide(){
+  const g=$("guide");if(g.open)return;
+  if(g.showModal)g.showModal();else g.setAttribute("open","");
+  $("guideBody").scrollTop=0;$("guideOk").focus({preventScroll:true});
+}
+function closeGuide(){const g=$("guide");if(g.close)g.close();else g.removeAttribute("open");}
+$("guide").addEventListener("close",()=>store.set("pact.guide","1"));
+$("guide").addEventListener("click",e=>{if(e.target===$("guide"))closeGuide();});   // a click on the dimmed backdrop
+$("guideX").addEventListener("click",closeGuide);$("guideOk").addEventListener("click",closeGuide);
+$("helpBtn").addEventListener("click",openGuide);
+document.querySelectorAll("[data-guide]").forEach(b=>b.addEventListener("click",openGuide));
 
 /* ---------- theme ---------- */
 const darkNow=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;};
@@ -1069,7 +1220,7 @@ paintTheme();
 let auth=null,db=null,me=null,gid="",group=null;
 // My own private document (users/<my id>): the circles I am in and my reminders. Nobody else can read it.
 // userOff = the database refused it (its rule is not published yet), so reminders stay on this device instead.
-let userDoc={circles:[],reminders:[]},userOff=true,userUnsub=null,installEvt=null;
+let userDoc={circles:[],reminders:[],repeats:[]},userOff=true,userLoaded=false,userUnsub=null,installEvt=null;
 let members={};              // uid -> {name, goal, areas, style}
 let days={};                 // "uid_day" -> day doc
 let nudges=[];               // today's nudges and cheers, newest first
@@ -1105,6 +1256,11 @@ let dms=[],dmSent=[],dmGot=[],dmOff=true,lastDmSeen=Date.now();   // dmOff: the 
 let chatWith="all",chatEdit=null;     // the conversation on screen ("all" or a member's uid); the message being edited
 const MEET=/^https:\/\/meet\.google\.com\/[a-z0-9][a-z0-9-]{2,60}$/i;   // the only kind of link a call-out may carry
 let ready=false,unsubs=[];
+// daysLive = the plan on screen came from the database, not from an offline copy. holdUntil = a short wait after the
+// tab wakes up or the connection returns. Writes made by timers (a focus block ending, a meeting ending, repeating
+// tasks being filled in) wait for both, so a device that slept does not save its old copy over newer changes.
+let daysLive=false,holdUntil=0,hiddenAt=0,waitTimer=0,waiting=false;
+const settled=()=>daysLive&&navigator.onLine!==false&&Date.now()>=holdUntil;
 const q={};
 let selfPrompt=false,lastPrompt=Date.now(),lastNudgeSeen=Date.now(),freshBanner=false,audio=null,toastTimer=0;
 let planDrag=null;   // the plan task being dragged to a new place: {id,status}
@@ -1159,6 +1315,8 @@ const GAMES=[["Foximax","https://foximax.com/"],["Quordle","https://www.merriam-
 // Only ordinary https links are kept; anything else (javascript:, data:, http:) is dropped.
 function safeUrl(u){try{const x=new URL(String(u||"").trim());return x.protocol==="https:"&&x.href.length<=300?x.href:"";}catch(e){return "";}}
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"");}catch(e){return "";}};
+// What was typed as a meeting's "link or place": a web address becomes a link (https only), anything else is a place.
+const linkOf=w=>{w=String(w||"").trim();return safeUrl(w)||(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(w)?safeUrl("https://"+w):"");};
 // One colour per person, handed out in the order people joined, so the first eight never share one.
 const joinOrder=()=>Object.keys(members).sort((a,b)=>(members[a].joinedAt-members[b].joinedAt)||a.localeCompare(b));
 function colorOf(uid){
@@ -1209,6 +1367,9 @@ function cleanDay(raw,id){
     sid:String(t.sid||"").slice(0,24), // set when this is my copy of a task done together with others
     kind:t.kind==="meeting"||t.kind==="followup"?t.kind:"",   // "meeting" = a fixed appointment; "followup" = chase something up
     rem:/^\d\d:\d\d$/.test(t.rem)?t.rem:"",                   // "remind me at" time on the task's day
+    where:t.kind==="meeting"?String(t.where||"").replace(/\s+/g," ").trim().slice(0,300):"",   // a meeting's link, or where it is held
+    rid:String(t.rid||"").slice(0,12),                        // the repeating rule this task came from, if any
+    off:!!t.off,                                              // a meeting I reopened after it ended: don't tick it off again
     // log = the stretches this task was really in progress (start and end, ms), newest last
     log:Array.isArray(t.log)?t.log.filter(x=>x&&Number(x.s)>0&&Number(x.e)>Number(x.s)).slice(-12).map(x=>({s:Number(x.s),e:Number(x.e)})):[],
     // a checklist under the task: things to tick off one by one
@@ -1278,13 +1439,21 @@ function calLink(title,key,time,mins,daily){
 
 /* ---------- my writes ---------- */
 async function saveDay(day){
-  const d=myDay(day),key=me.uid+"_"+day;d.updatedAt=Date.now();d.tasks=ordered(d.tasks);
+  // Until the plan has arrived from the database there is nothing to save, and saving would replace the real day with an empty one.
+  if(!ready){toast("Still loading your plan. Try again in a moment.");return;}
+  const d=myDay(day),key=me.uid+"_"+day,forGid=gid;d.updatedAt=Date.now();d.tasks=ordered(d.tasks);
   render();
   const s=q[key]||(q[key]={saving:false,dirty:false});
   s.dirty=true;if(s.saving)return;s.saving=true;
+  let tries=0;
   while(s.dirty){s.dirty=false;
-    try{await setDoc(ref("days",key),JSON.parse(JSON.stringify(days[key])));note("");}
-    catch(e){note("That change did not save. It will retry with your next change.");}
+    if(gid!==forGid||!days[key])break;   // the circle was left or switched while this was waiting
+    try{await setDoc(ref("days",key),JSON.parse(JSON.stringify(days[key])));note("");tries=0;}
+    catch(e){
+      // Keep my copy (it stays "busy", so incoming updates don't replace it) and try again a few times.
+      if(++tries<=4){note("That change has not saved yet. Trying again…");s.dirty=true;await new Promise(r=>setTimeout(r,3000*tries));}
+      else note("That change could not be saved. Check your connection, reload the page and make it again.");
+    }
   }
   s.saving=false;
 }
@@ -1305,38 +1474,44 @@ function parseTask(raw){
   }
   return {text,time,mins:Math.min(600,mins),day};
 }
-function addTask(raw,len,dateK,timeV,meet){
-  const p=parseTask(raw);if(!p.text)return;
+function addTask(raw,len,dateK,timeV,meet,where,repeat){
+  if(!ready)return false;
+  const p=parseTask(raw);if(!p.text)return false;
   // Anything typed into the task itself (a time, a length, a day) wins over the boxes under it.
   if(!p.mins)p.mins=Math.min(600,Math.max(0,Number(len)||0));
   if(!p.time&&/^\d\d:\d\d$/.test(timeV||""))p.time=timeV;
   const boxDay=/^\d{4}-\d\d-\d\d$/.test(dateK||"")&&dayDiff(dateK)>=0&&dayDiff(dateK)<=AHEAD?dateK:"";
   const key=p.day||boxDay||sel,d=myDay(key);
-  if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return;}
-  const t={id:Math.random().toString(36).slice(2,10),text:p.text,time:p.time,mins:p.mins,status:"todo",startedAt:0,doneAt:0,kind:meet?"meeting":"",pomos:0};
+  if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return false;}
+  const t={id:Math.random().toString(36).slice(2,10),text:p.text,time:p.time,mins:p.mins,status:"todo",startedAt:0,doneAt:0,kind:meet?"meeting":"",
+    where:meet?String(where||"").replace(/\s+/g," ").trim().slice(0,300):"",pomos:0};
+  const rule=REPEATS[repeat]?newRepeat(t,key,repeat):null;
+  if(REPEATS[repeat]&&!rule)return false;
   d.tasks.push(t);placeTimed(d,t);
-  $("addHint").textContent=(key===sel?"Added":"Added to "+dayWords(key))+(p.time?" at "+p.time:"")+".";
+  $("addHint").textContent=(key===sel?"Added":"Added to "+dayWords(key))+(p.time?" at "+p.time:"")+(rule?", "+lowFirst(repLabel(rule))+". It is put into your plan two weeks ahead.":".");
   saveDay(key);
+  if(rule)growRepeats();
+  return true;
 }
 /* Suggesting a task to a buddy. It is only a proposal: it goes into their plan if they accept it. Proposals travel
    in the nudges collection (kind "task"), which lets the receiver, and only the receiver, answer. */
 async function suggestTask(raw,len,dateK,timeV){
-  const to=view,p=parseTask(raw);if(!p.text||to===me.uid)return;
+  const to=view,p=parseTask(raw);if(!p.text||to===me.uid)return false;
   if(!p.mins)p.mins=Math.min(600,Math.max(0,Number(len)||0));
   if(!p.time&&/^\d\d:\d\d$/.test(timeV||""))p.time=timeV;
   const boxDay=/^\d{4}-\d\d-\d\d$/.test(dateK||"")&&dayDiff(dateK)>=0&&dayDiff(dateK)<=AHEAD?dateK:"";
   let day=p.day||boxDay||sel;if(dayDiff(day)<0)day=today;
-  if(props.filter(x=>x.from===me.uid&&x.to===to&&!x.reply).length>=10){$("addHint").textContent=realName(to)+" already has 10 suggestions from you waiting.";return;}
+  if(props.filter(x=>x.from===me.uid&&x.to===to&&!x.reply).length>=10){$("addHint").textContent=realName(to)+" already has 10 suggestions from you waiting.";return false;}
   try{
     await addDoc(col("nudges"),{day:day,from:me.uid,to:to,kind:"task",msg:p.text.slice(0,120),time:p.time,mins:p.mins,at:Date.now(),reply:""});
-    $("addHint").textContent="Suggested to "+realName(to)+" for "+dayWords(day)+(p.time?" at "+p.time:"")+". It goes into their plan if they accept.";
-  }catch(e){note("That suggestion didn't send. Check your connection and try again.");}
+    $("addHint").textContent="Suggested to "+realName(to)+" for "+dayWords(day)+(p.time?" at "+p.time:"")+". It goes into their plan if they accept.";return true;
+  }catch(e){note("That suggestion didn't send. Check your connection and try again.");return false;}
 }
 async function answerProp(p,yes){
   if(yes){
     const key=dayDiff(p.day)<0?today:p.day,d=myDay(key);
     if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return;}
-    const t={id:Math.random().toString(36).slice(2,10),text:p.msg,time:p.time,mins:p.mins,status:"todo",startedAt:0,doneAt:0,by:p.from,sid:p.sid||"",pomos:0};
+    const t={id:Math.random().toString(36).slice(2,10),text:p.msg,time:p.time,mins:p.mins,status:"todo",startedAt:0,doneAt:0,by:p.from,sid:p.sid||"",kind:p.meet?"meeting":"",where:p.meet?p.where||"":"",pomos:0};
     d.tasks.push(t);placeTimed(d,t);saveDay(key);
     toast(p.sid?"Added to your plan. You and "+realName(p.from)+" are doing it together.":"Added to your plan for "+dayWords(key)+".");
   }
@@ -1366,6 +1541,80 @@ function renderSent(){
       h("button",{class:"act icon danger",type:"button","aria-label":(p.reply?"Clear: ":"Withdraw: ")+p.msg,title:p.reply?"Clear":"Withdraw",
         onclick:async()=>{try{await deleteDoc(ref("nudges",p.id));}catch(e){note("Couldn't remove that. Try again.");}}},ic("trash",16)))));
   box.hidden=false;
+}
+/* Repeating tasks and meetings. The rule ("every Tuesday") lives in my private document; the tasks themselves are
+   ordinary tasks, written into the next two weeks of my plan as those days come into reach. Each carries the rule's
+   id (rid). Removing one of them removes just that one; stopping the rule removes the later ones not yet started. */
+const REPEATS={daily:"Every day",weekdays:"On weekdays",weekly:"Every week",biweekly:"Every 2 weeks",monthly:"Every month"},REP_AHEAD=14;
+function cleanReps(a){
+  return (Array.isArray(a)?a:[]).filter(r=>r&&typeof r==="object").slice(0,40).map(r=>({id:String(r.id||"").slice(0,12),gid:String(r.gid||"").slice(0,40),
+    text:String(r.text||"").slice(0,120),time:/^\d\d:\d\d$/.test(r.time)?r.time:"",mins:Number(r.mins)>0?Math.min(600,Math.round(Number(r.mins))):0,
+    kind:r.kind==="meeting"?"meeting":"",where:String(r.where||"").slice(0,300),rep:REPEATS[r.rep]?r.rep:"weekly",
+    from:/^\d{4}-\d\d-\d\d$/.test(r.from)?r.from:today,last:/^\d{4}-\d\d-\d\d$/.test(r.last)?r.last:""})).filter(r=>r.id&&r.gid&&r.text);
+}
+const repKey=()=>"pact.rep."+(me?me.uid:"");
+const localReps=()=>{try{return cleanReps(JSON.parse(store.get(repKey(),"[]")));}catch(e){return [];}};
+const myRepeats=()=>userOff?localReps():userDoc.repeats;
+const ruleOf=t=>t&&t.rid?myRepeats().find(r=>r.id===t.rid&&r.gid===gid)||null:null;
+async function saveRepeats(list){
+  list=cleanReps(list);store.set(repKey(),JSON.stringify(list));
+  if(userOff)return;
+  userDoc.repeats=list;
+  try{await setDoc(userRef(),{repeats:list},{merge:true});}catch(e){note("Couldn't save the repeat. Try again.");}
+}
+function dueOn(r,day){
+  if(day<r.from)return false;
+  const d=keyDate(day),f=keyDate(r.from),wd=d.getDay();
+  if(r.rep==="daily")return true;
+  if(r.rep==="weekdays")return wd>=1&&wd<=5;
+  if(r.rep==="weekly")return wd===f.getDay();
+  if(r.rep==="biweekly")return wd===f.getDay()&&Math.round((d-f)/86400000/7)%2===0;
+  if(r.rep==="monthly")return d.getDate()===Math.min(f.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate());
+  return false;
+}
+const lowFirst=x=>x.charAt(0).toLowerCase()+x.slice(1);
+function repLabel(r){
+  const f=keyDate(r.from),wd=f.toLocaleDateString(undefined,{weekday:"long"});
+  return r.rep==="weekly"?"Every "+wd:r.rep==="biweekly"?"Every 2nd "+wd:r.rep==="monthly"?"Monthly on day "+f.getDate():REPEATS[r.rep];
+}
+// Start repeating task t (which sits on `day`) and tie it to the new rule.
+function newRepeat(t,day,kind){
+  const list=myRepeats();
+  if(!userLoaded){toast("One moment, still loading. Try again.");return null;}
+  if(list.length>=40){toast("40 repeating tasks is the limit. Stop one first.",5000);return null;}
+  const r={id:Math.random().toString(36).slice(2,10),gid:gid,text:t.text,time:t.time,mins:t.mins,kind:t.kind==="meeting"?"meeting":"",where:t.where||"",rep:kind,from:day,last:""};
+  t.rid=r.id;saveRepeats(list.concat(r));return r;
+}
+// Take away the tasks a rule has already put on days after `day`, as long as they have not been started.
+function dropLater(rid,day){
+  for(const k in days){const d=days[k];if(d.uid!==me.uid||d.day<=day)continue;
+    const keep=d.tasks.filter(t=>!(t.rid===rid&&t.status==="todo"&&!workedMin(t)));
+    if(keep.length!==d.tasks.length){d.tasks=keep;saveDay(d.day);}}
+}
+function stopRepeat(rid,day){
+  dropLater(rid,day);
+  for(const k in days){const d=days[k];if(d.uid!==me.uid)continue;let hit=false;d.tasks.forEach(t=>{if(t.rid===rid){t.rid="";hit=true;}});if(hit&&d.day>=today)saveDay(d.day);}
+  saveRepeats(myRepeats().filter(r=>r.id!==rid));
+  toast("It no longer repeats. Later ones you hadn't started are removed.",5000);
+}
+// Fill in the days that have come into reach. A day that already holds a task of the rule is left as it is.
+function growRepeats(){
+  if(!ready||!me||!userLoaded||!settled())return;
+  const until=shift(today,REP_AHEAD),list=myRepeats(),dirty=new Set();let changed=false;
+  list.forEach(r=>{
+    if(r.gid!==gid||r.last>=until)return;
+    let day=r.last&&r.last>=today?shift(r.last,1):today;if(day<r.from)day=r.from;
+    for(;day<=until;day=shift(day,1)){
+      if(!dueOn(r,day))continue;
+      const d=myDay(day);
+      if(d.tasks.some(t=>t.rid===r.id)||d.tasks.length>=30)continue;
+      const t={id:(r.id+day.replace(/-/g,"")).slice(0,24),text:r.text,time:r.time,mins:r.mins,status:"todo",startedAt:0,doneAt:0,kind:r.kind,where:r.where,rid:r.id,pomos:0};
+      d.tasks.push(t);placeTimed(d,t);dirty.add(day);
+    }
+    r.last=until;changed=true;
+  });
+  dirty.forEach(day=>saveDay(day));
+  if(changed)saveRepeats(list);
 }
 /* Follow-ups: "I sent the message; if there's no reply by Thursday I chase it." A follow-up is a task of its own
    on the chosen day, marked as such. Setting one on a task that isn't finished finishes it. */
@@ -1410,7 +1659,7 @@ const stateWord=t=>t.status==="doing"?"in progress":t.status==="done"?"done":"to
 // Ask a buddy to do one of my tasks with me: they get it as an invitation and join by accepting.
 async function inviteTogether(t,uid){
   try{
-    await addDoc(col("nudges"),{day:sel,from:me.uid,to:uid,kind:"task",msg:t.text.slice(0,120),time:t.time,mins:t.mins,sid:sidOf(t),at:Date.now(),reply:""});
+    await addDoc(col("nudges"),{day:sel,from:me.uid,to:uid,kind:"task",msg:t.text.slice(0,120),time:t.time,mins:t.mins,sid:sidOf(t),meet:t.kind==="meeting",where:t.kind==="meeting"?t.where||"":"",at:Date.now(),reply:""});
     toast("Invited "+realName(uid)+" to do “"+t.text.slice(0,40)+"” together.");
   }catch(e){note("That invite didn't send. Check your connection and try again.");}
 }
@@ -1419,7 +1668,7 @@ function joinTask(t){
   const key=dayDiff(sel)<0?today:sel,d=myDay(key),owner=view;
   if(d.tasks.some(x=>x.sid===sidOf(t))){toast("That task is already in your plan.");return;}
   if(d.tasks.length>=30){note("30 is the limit for one day. Finish or remove something first.");return;}
-  const n={id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:"",sid:sidOf(t),kind:t.kind==="meeting"?"meeting":"",
+  const n={id:Math.random().toString(36).slice(2,10),text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:"",sid:sidOf(t),kind:t.kind==="meeting"?"meeting":"",where:t.kind==="meeting"?t.where||"":"",
     subs:(t.subs||[]).map(x=>({id:Math.random().toString(36).slice(2,10),text:x.text,done:false})),pomos:0};   // the list comes along, unticked
   d.tasks.push(n);placeTimed(d,n);saveDay(key);
   toast("Added to your plan for "+dayWords(key)+". You and "+realName(owner)+" are doing it together.",5000);
@@ -1444,6 +1693,17 @@ async function nudgeTask(t){
   catch(e){nudgedTasks.delete(t.id);renderList();renderNow();note("That nudge didn't send. Check your connection and try again.");}
 }
 // Time really spent: each stretch a task is in progress is logged when it stops (if it lasted a minute).
+// A task still "in progress" on a day that is over was left running. Its last stretch is closed at its planned length
+// (90 minutes without one) or at midnight, whichever came first, so a forgotten task does not log a whole night.
+function endStale(t,day){
+  if(t.status!=="doing")return;
+  const e=Math.min(keyDate(shift(day,1)).getTime(),Date.now(),(t.startedAt||0)+(t.mins||90)*60000);
+  if(t.startedAt&&e-t.startedAt>=60000)t.log=(t.log||[]).concat({s:t.startedAt,e:e}).slice(-12);
+  t.status="todo";
+}
+// Minutes worked since midnight: what the "taking a while" check goes by, so time from earlier days doesn't set it off.
+const workedToday=t=>{const m0=keyDate(today).getTime();
+  return Math.round(((t.log||[]).reduce((a,x)=>a+Math.max(0,x.e-Math.max(x.s,m0)),0)+(t.status==="doing"&&t.startedAt?Math.max(0,Date.now()-Math.max(t.startedAt,m0)):0))/60000);};
 function endStretch(t){
   if(t.status==="doing"&&t.startedAt&&Date.now()-t.startedAt>=60000)t.log=(t.log||[]).concat({s:t.startedAt,e:Date.now()}).slice(-12);
 }
@@ -1457,8 +1717,49 @@ function doingOf(uid){
   const f=focusOf(uid);
   return tasksOf(uid,today).filter(t=>t.status==="doing").sort((a,b)=>(f&&f.id===a.id?-1:f&&f.id===b.id?1:0)||b.startedAt-a.startedAt);
 }
+/* Meetings run on the clock: nobody presses Start or Done. Once a meeting's end time has passed it is ticked off
+   on its own and its time is logged, so it counts as time worked and shows in the calendar. A meeting with no
+   length counts as half an hour. One I reopen afterwards ("it didn't happen") is left alone from then on. */
+const MEET_LEN=30;
+const isMeet=t=>t.kind==="meeting"&&!!t.time;
+function meetSpan(t,day){
+  const d=keyDate(day),s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,minsOf(t.time)).getTime();
+  return {s:s,e:s+(t.mins||MEET_LEN)*60000};
+}
+const meetOver=(t,day)=>isMeet(t)&&t.status!=="done"&&!t.off&&Date.now()>=meetSpan(t,day).e;
+const meetLive=(t,day)=>{if(!isMeet(t)||t.status==="done")return false;const sp=meetSpan(t,day),n=Date.now();return n>=sp.s&&n<sp.e;};
+const meetingNow=uid=>tasksOf(uid,today).find(t=>meetLive(t,today))||null;
+function closeMeetings(){
+  if(!ready||!me||!settled())return;
+  const ended=[];
+  for(const k in days){
+    const d=days[k];if(d.uid!==me.uid||d.day>today)continue;
+    // On a day that is over nothing is "in progress" any more.
+    const stale=d.day<today?d.tasks.filter(t=>t.status==="doing"):[];
+    stale.forEach(t=>endStale(t,d.day));if(stale.length)d.focus=null;
+    const over=d.tasks.filter(t=>meetOver(t,d.day));if(!over.length){if(stale.length)saveDay(d.day);continue;}
+    over.forEach(t=>{
+      const sp=meetSpan(t,d.day);
+      t.status="done";t.startedAt=sp.s;t.doneAt=sp.e;t.log=[{s:sp.s,e:sp.e}];(t.subs||[]).forEach(x=>{x.done=true;});
+      if(d.focus&&d.focus.id===t.id)d.focus=null;
+      if(startPrompt===t.id)startPrompt="";
+      if(d.day===today&&Date.now()-sp.e<10*60000)ended.push(t);   // only say so for one that has just finished
+    });
+    saveDay(d.day);
+  }
+  if(ended.length){
+    const t=ended[0],msg="Meeting over: "+t.text.slice(0,60)+". "+fmtMins(t.mins||MEET_LEN)+" logged."+(ended.length>1?" (+"+(ended.length-1)+" more)":"");
+    beep();toast(msg,8000);popup("Meeting over",t.text.slice(0,80)+" · "+fmtMins(t.mins||MEET_LEN)+" logged","pact-meet");
+  }
+}
 function setStatus(id,status){
   const d=myDay(today),t=d.tasks.find(x=>x.id===id);if(!t)return;
+  if(isMeet(t)){
+    const sp=meetSpan(t,today),n=Date.now();
+    // Ticked by hand while it is on (it ended early): log what there was of it. Reopened after it ended: leave it be.
+    if(status==="done"&&t.status!=="done"&&n>sp.s+60000)t.log=[{s:sp.s,e:Math.min(n,sp.e)}];
+    if(status!=="done"&&t.status==="done"&&n>=sp.e){t.off=true;t.log=[];toast("Reopened. Pact won't tick this meeting off on its own again.",6000);}
+  }
   if(status==="doing"){
     if(tooMany(d,t)){toast("Two tasks are already in progress. Finish one or put one aside first.",5000);return;}
     if(t.status!=="doing")t.startedAt=Date.now();
@@ -1478,8 +1779,8 @@ function moveTasks(from,to,ids){
   if(b.tasks.length+moving.length>30){note(dayName(to,true)+" is full. Remove something there first.");return;}
   a.tasks=a.tasks.filter(t=>!ids.includes(t.id));
   if(a.focus&&ids.includes(a.focus.id))a.focus=null;
-  moving.forEach(endStretch);
-  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",sid:t.sid||"",kind:t.kind||"",rem:t.rem||"",log:(t.log||[]).slice(),subs:(t.subs||[]).map(x=>({id:x.id,text:x.text,done:x.done})),pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
+  moving.forEach(t=>{if(from<today)endStale(t,from);else endStretch(t);});
+  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",sid:t.sid||"",kind:t.kind||"",where:t.where||"",rid:t.rid||"",rem:t.rem||"",log:(t.log||[]).slice(),subs:(t.subs||[]).map(x=>({id:x.id,text:x.text,done:x.done})),pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
   saveDay(from);saveDay(to);
 }
 // Reordering inside one day: put task `id` just before or after task `targetId`.
@@ -1548,7 +1849,7 @@ function finishFocus(){
 function tickFocus(){
   if(!ready||!me)return;
   const f=focusOf(me.uid);
-  if(f&&f.end&&Date.now()>=f.end){finishFocus();return;}
+  if(f&&f.end&&Date.now()>=f.end&&settled()){finishFocus();return;}
   if(!pomoEls)return;
   const g=focusOf(pomoEls.uid);
   if(!g){if(pomoEls.uid!==me.uid)renderNow();return;}
@@ -1559,23 +1860,43 @@ function tickFocus(){
 }
 /* Editing reuses the quick-add wording: "Call the bank 14:30 20m fri" sets text, time, length and day. */
 function startEdit(t){
-  edit={id:t.id,day:sel};drafts["e:"+t.id]=t.text+(t.time?" "+t.time:"");drafts["em:"+t.id]=String(t.mins||0);
+  edit={id:t.id,day:sel,was:t.text+(t.time?" "+t.time:"")};drafts["e:"+t.id]=edit.was;drafts["em:"+t.id]=String(t.mins||0);
   drafts["ek:"+t.id]=t.kind==="meeting"?"1":"";drafts["er:"+t.id]=t.rem||"";
+  const rl=ruleOf(t);drafts["ew:"+t.id]=t.where||"";drafts["ep:"+t.id]=rl?rl.rep:"";drafts["es:"+t.id]="one";
   renderList();const i=$("edit-"+t.id);if(i){i.focus();i.select();}
 }
 const refocusEdit=id=>{const b=$("list").querySelector('[data-edit="'+id+'"]');if(b)b.focus();};
-function cancelEdit(){const id=edit&&edit.id;if(id){delete drafts["e:"+id];delete drafts["em:"+id];}edit=null;renderList();if(id)refocusEdit(id);}
+function cancelEdit(){const id=edit&&edit.id;if(id)["e:","em:","ek:","er:","ew:","ep:","es:"].forEach(k=>delete drafts[k+id]);edit=null;renderList();if(id)refocusEdit(id);}
 function saveEdit(){
   if(!edit)return;
-  const from=edit.day,id=edit.id,t=myDay(from).tasks.find(x=>x.id===id),p=parseTask(drafts["e:"+id]||"");
+  const from=edit.day,id=edit.id,t=myDay(from).tasks.find(x=>x.id===id);
   if(!t){cancelEdit();return;}
+  // Words left as they were are not read again for a time, a length or a day (a task made in the calendar may
+  // have such words in its name); only its own length box counts then.
+  const same=(drafts["e:"+id]||"")===edit.was,p=same?{text:t.text,time:t.time,mins:0,day:""}:parseTask(drafts["e:"+id]||"");
   if(!p.text){toast("A task needs a few words.");return;}
-  const hadTime=t.time;
+  const hadTime=t.time,hadMins=t.mins;
   t.text=p.text.slice(0,120);t.time=p.time;if(t.time&&t.time!==hadTime)placeTimed(myDay(from),t);t.mins=p.mins||Math.min(600,Math.max(0,Number(drafts["em:"+id])||0));
   if(t.kind!=="followup")t.kind=drafts["ek:"+id]?"meeting":"";
+  t.where=t.kind==="meeting"?String(drafts["ew:"+id]||"").replace(/\s+/g," ").trim().slice(0,300):"";
+  if(t.time!==hadTime||t.mins!==hadMins)t.off=false;
   t.rem=/^\d\d:\d\d$/.test(drafts["er:"+id]||"")?drafts["er:"+id]:"";
-  delete drafts["e:"+id];delete drafts["em:"+id];delete drafts["ek:"+id];delete drafts["er:"+id];edit=null;
-  saveDay(from);
+  // Repeating: start it, stop it, change how often, or carry this edit over to the later ones.
+  const want=REPEATS[drafts["ep:"+id]]?drafts["ep:"+id]:"",rule=ruleOf(t),all=drafts["es:"+id]==="all";
+  ["e:","em:","ek:","er:","ew:","ep:","es:"].forEach(k=>delete drafts[k+id]);edit=null;
+  if(t.kind!=="followup"){
+    if(!rule&&want){if(newRepeat(t,from,want))toast("It now repeats: "+REPEATS[want].toLowerCase()+".");}
+    else if(rule&&!want)stopRepeat(rule.id,from);
+    else if(rule&&(want!==rule.rep||all)){
+      const list=myRepeats(),r=list.find(x=>x.id===rule.id);
+      const changedRep=want!==r.rep;
+      if(changedRep){r.rep=want;r.from=from;}
+      if(all||changedRep){r.text=t.text;r.time=t.time;r.mins=t.mins;r.kind=t.kind;r.where=t.where;}
+      r.last=from>=today?from:"";dropLater(r.id,from);saveRepeats(list);
+      toast(changedRep?"It now repeats: "+lowFirst(repLabel(r))+".":"Changed this one and the later ones.",5000);
+    }
+  }
+  saveDay(from);growRepeats();
   if(p.day&&p.day!==from){moveTasks(from,p.day,[id]);toast("Moved to "+dayWords(p.day)+".");}
   else refocusEdit(id);
 }
@@ -1601,9 +1922,10 @@ function renderPeople(){
   $("people").replaceChildren(...ids.map(uid=>{
     const ts=tasksOf(uid,today),dn=doneOf(uid,today),on=doingOf(uid),doing=on[0];
     const fo=focusOf(uid),live=fo&&doing&&fo.id===doing.id&&fo.end>Date.now();
-    const state=!ts.length?"No plan yet":doing?(live?(fo.kind==="break"?"On a break: ":"Focusing: "):"On: ")+doing.text+(on.length>1?" + 1 more":""):dn===ts.length?"All done":dn?"Between tasks":"Not started";
-    return h("button",{class:"pchip",type:"button","aria-pressed":uid===view?"true":"false",
-      onclick:()=>{view=uid;sel=today;mode="plan";$("buddyStatus").textContent="";render();}},
+    const mt=doing?null:meetingNow(uid);
+    const state=!ts.length?"No plan yet":mt?"In a meeting: "+mt.text:doing?(live?(fo.kind==="break"?"On a break: ":"Focusing: "):"On: ")+doing.text+(on.length>1?" + 1 more":""):dn===ts.length?"All done":dn?"Between tasks":"Not started";
+    return h("button",{class:"pchip",type:"button","data-uid":uid,"aria-pressed":uid===view?"true":"false",
+      onclick:()=>{view=uid;sel=today;mode="plan";$("buddyStatus").textContent="";render();const b=$("people").querySelector('[data-uid="'+uid+'"]');if(b)b.focus({preventScroll:true});}},
       ring(ts.length?dn/ts.length:0,52,5,avatar(uid,38)),
       h("span",{class:"who"},h("b",null,nm(uid)),h("small",null,(ts.length?dn+" of "+ts.length+" · ":"")+state)));
   }));
@@ -1649,13 +1971,14 @@ function renderNow(){
   const cands=ready?pickCands(view):[],at=mine()?Math.max(0,cands.findIndex(t=>t.id===pickId)):0;
   const on=ready?doingOf(view):[],doing=on[0]||null,also=on[1]||null,next=cands[at]||null,late=next&&isMissed(next,today)?next:null,dn=doneOf(view,today);   // next = a missed task first, else the top of the to-do list
   const txt=[],btns=[];let pomo=null;
+  const meetNow=ready&&!doing?meetingNow(view):null;
   // My own card can be closed to one line (and opened again); the choice is remembered on this device.
   const closed=ready&&mine()&&store.get("pact.hero","")==="closed";
   box.classList.toggle("min",closed);
   if(closed){
     pomoEls=null;
     put(box,h("div",{class:"now-min"},
-      h("span",null,doing?"Now: "+doing.text+(also?" + "+also.text:""):next?(late?"Missed: ":"Next: ")+next.text:tasks.length?"All done for today":"Nothing planned yet"),
+      h("span",null,doing?"Now: "+doing.text+(also?" + "+also.text:""):meetNow?"In a meeting: "+meetNow.text:next?(late?"Missed: ":"Next: ")+next.text:tasks.length?"All done for today":"Nothing planned yet"),
       h("button",{class:"btn tbtn",type:"button","data-hero":"open",onclick:()=>{store.set("pact.hero","");renderNow();const b=$("now").querySelector('[data-hero="close"]');if(b)b.focus();}},"Show")));
     return;
   }
@@ -1678,13 +2001,19 @@ function renderNow(){
         h("span",{class:"lbl"},ic("timer",18),timing?(brk?"Break":"Focus timer"):"Focus timer"),
         !timing&&Object.keys(POMO).map(m=>h("button",{class:"btn tbtn"+(Number(m)===pref?" on":""),type:"button","aria-label":"Start a "+m+" minute focus block with a "+POMO[m]+" minute break",
           onclick:()=>startFocus(doing.id,Number(m))},m+" min")),
-        !timing&&doing.mins&&!POMO[doing.mins]&&h("button",{class:"btn tbtn",type:"button","aria-label":"Start a timer for the task's planned "+doing.mins+" minutes",
+        !timing&&doing.mins>0&&!POMO[doing.mins]&&h("button",{class:"btn tbtn",type:"button","aria-label":"Start a timer for the task's planned "+doing.mins+" minutes",
           onclick:()=>startFocus(doing.id,doing.mins)},doing.mins+" min · task length"),
         timing&&!brk&&(f.end
           ?h("button",{class:"btn tbtn",type:"button",onclick:pauseFocus},"Pause timer")
           :h("button",{class:"btn tbtn",type:"button",onclick:resumeFocus},"Resume timer")),
         timing&&h("button",{class:"btn tbtn",type:"button",onclick:endFocus},brk?"Skip break":"Stop timer"));
     }else btns.push(heroNudge(doing));
+  }else if(meetNow){
+    const sp=meetSpan(meetNow,today);
+    txt.push(h("span",{class:"label"},mine()?"In a meeting":who+" is in a meeting"),h("span",{class:"what"},meetNow.text),
+      h("span",{class:"meta"},meetNow.time+"–"+hhmm(sp.e)+(meetNow.where&&!linkOf(meetNow.where)?" · "+meetNow.where.slice(0,60):"")+" · it is ticked off and logged when it ends"));
+    if(linkOf(meetNow.where))btns.push(h("a",{class:"btn",href:linkOf(meetNow.where),target:"_blank",rel:"noopener noreferrer",title:hostOf(linkOf(meetNow.where))},ic("link",20),"Join the meeting"));
+    if(mine())btns.push(h("button",{class:"btn",type:"button",onclick:()=>setStatus(meetNow.id,"done")},ic("check",20),"It ended early"));
   }else if(next){
     txt.push(h("span",{class:"label"},late?(mine()?"Missed · do this first":who+" missed this"):mine()?"Pick one thing":who+" hasn't started this yet"),h("span",{class:"what"},next.text));
     if(next.time||next.mins)txt.push(h("span",{class:"meta"},[next.time&&(late?"Was set for ":"Set for ")+next.time,next.mins&&next.mins+" min"].filter(Boolean).join(" · ")));
@@ -1704,7 +2033,7 @@ function renderNow(){
   }else{
     txt.push(h("span",{class:"label"},"Today"),h("span",{class:"what"},mine()?"What's the one thing you'll do first?":who+" hasn't planned today yet."));
   }
-  const shown1=doing||next,with1=ready&&shown1?matesOf(view,shown1):[];
+  const shown1=doing||meetNow||next,with1=ready&&shown1?matesOf(view,shown1):[];
   if(with1.length)txt.push(h("span",{class:"meta"},"Together with "+with1.map(m=>nm(m.uid).replace(/^You$/,"you")+" ("+stateWord(m.t)+")").join(", ")));
   if(ready&&!mine()&&day&&day.updatedAt)txt.push(h("span",{class:"meta"},"Last activity "+ago(day.updatedAt)));
   let dial=null;
@@ -1736,7 +2065,7 @@ function renderDays(){
     const k=shift(today,i),d=keyDate(k),ts=tasksOf(view,k),open=ts.filter(t=>t.status!=="done").length;
     chips.push(h("button",{class:"dchip",type:"button","data-day":k,"aria-pressed":k===sel?"true":"false",
       "aria-label":dayName(k,true)+", "+(ts.length?open+" open of "+ts.length:"nothing planned"),
-      onclick:()=>{sel=k;$("addHint").textContent="";render();}},
+      onclick:()=>{sel=k;$("addHint").textContent="";render();const b=$("days").querySelector('[data-day="'+k+'"]');if(b)b.focus({preventScroll:true});}},
       h("span",null,i===0?"Today":d.toLocaleDateString(undefined,{weekday:"short"})),
       h("b",null,d.getDate()),
       h("small",null,ts.length?(i===0?open+" open":ts.length+" planned"):"–")));
@@ -1750,6 +2079,7 @@ function renderDays(){
   if(document.activeElement!==$("goDate"))$("goDate").value=sel;
   if(addDateFor!==sel){addDateFor=sel;$("addDate").value=sel;}   // follow the day on screen, but keep a date the user picked
   $("dayTitle").textContent=(mine()?"":realName(view)+" · ")+dayName(sel,true);
+  $("addRep").hidden=$("addMeetLbl").hidden=!mine();if(!mine())$("addWhere").hidden=true;else $("addWhere").hidden=!$("addMeet").checked;   // a suggestion is a plain task
   $("addInput").placeholder=!mine()?"Suggest a task for "+realName(view):sel===today?"What will you do today?":"What will you do on "+dayName(sel,dayDiff(sel)>6)+"?";
 }
 const refocus=(what,id)=>{const b=$("list").querySelector('[data-'+what+'="'+id+'"]');if(b)b.focus();};
@@ -1803,16 +2133,18 @@ function renderList(){
   const sorted=shown(tasks);
   const groupSize={};sorted.forEach(t=>{groupSize[t.status]=(groupSize[t.status]||0)+1;});
   const items=sorted.map(t=>{
-    const done=t.status==="done",missed=isMissed(t,sel),worked=workedMin(t);
+    const done=t.status==="done",missed=isMissed(t,sel),worked=workedMin(t),mLive=meetLive(t,sel),mOver=!mLive&&meetOver(t,sel);
     const check=own&&isToday
       ?h("button",{class:"check",type:"button","aria-label":(done?"Mark not done: ":"Mark done: ")+t.text,"aria-pressed":done?"true":"false",onclick:()=>setStatus(t.id,done?"todo":"done")},ic("check",24))
       :h("span",{class:"check","aria-hidden":"true"},ic("check",24));
     const meta=h("div",{class:"meta"},
-      h("span",{class:"pill "+(missed?"missed":t.status)},missed?"Missed":t.status==="doing"?"In progress":done?"Done"+(t.doneAt?" "+hhmm(t.doneAt):""):isToday?"To do":"Planned"),
+      h("span",{class:"pill "+(missed?"missed":mLive?"doing":mOver?"done":t.status)},missed?"Missed":mLive?"On now · until "+hhmm(meetSpan(t,sel).e):mOver?"Ended "+hhmm(meetSpan(t,sel).e):t.status==="doing"?"In progress":done?"Done"+(t.doneAt?" "+hhmm(t.doneAt):""):isToday?"To do":"Planned"),
       t.time&&h("span",{class:"tag"},ic("clock",15),t.time),
       t.mins?h("span",{class:"tag"},t.mins+" min"):null,
       t.pomos?h("span",{class:"tag"},ic("timer",15),t.pomos+(t.pomos===1?" focus block":" focus blocks")):null,
       t.kind==="meeting"?h("span",{class:"tag kind"},ic("users",15),"Meeting"):t.kind==="followup"?h("span",{class:"tag kind"},ic("arrow",15),"Follow-up"):null,
+      t.where&&!linkOf(t.where)?h("span",{class:"tag"},ic("pin",15),t.where.slice(0,60)):null,
+      own&&ruleOf(t)?h("span",{class:"tag"},ic("repeat",15),repLabel(ruleOf(t))):null,
       t.rem?h("span",{class:"tag"},ic("bell",15),"remind "+t.rem):null,
       worked?h("span",{class:"tag"+(t.mins&&worked>t.mins?" over":"")},t.mins&&worked>t.mins?worked+" of "+t.mins+" min":worked+" min worked"):null,
       t.by&&members[t.by]?h("span",{class:"tag"},ic("users",15),"from "+nm(t.by).replace(/^You$/,"you")):null);
@@ -1851,12 +2183,18 @@ function renderList(){
           h("label",{class:"sr",for:"edit-"+t.id},"Edit task"),inp,
           h("label",{class:"sr",for:"editlen-"+t.id},"How long it will take"),
           lenSelect("editlen-"+t.id,drafts["em:"+t.id],e=>{drafts["em:"+t.id]=e.target.value;},"em:"+t.id),
-          t.kind==="followup"?null:h("label",{class:"chk"},(()=>{const c=h("input",{type:"checkbox","data-key":"ek:"+t.id,onchange:e=>{drafts["ek:"+t.id]=e.target.checked?"1":"";}});c.checked=!!drafts["ek:"+t.id];return c;})()," Meeting"),
+          t.kind==="followup"?null:h("label",{class:"chk"},(()=>{const c=h("input",{type:"checkbox","data-key":"ek:"+t.id,onchange:e=>{drafts["ek:"+t.id]=e.target.checked?"1":"";renderList();}});c.checked=!!drafts["ek:"+t.id];return c;})()," Meeting"),
+          t.kind!=="followup"&&drafts["ek:"+t.id]?h("label",{class:"sr",for:"editwhere-"+t.id},"Meeting link, or where it is"):null,
+          t.kind!=="followup"&&drafts["ek:"+t.id]?(()=>{const w=h("input",{type:"text",class:"wherebox",id:"editwhere-"+t.id,"data-key":"ew:"+t.id,maxlength:"300",autocapitalize:"off",spellcheck:"false",placeholder:"Meeting link, or a place (Room 4, in person)",oninput:e=>{drafts["ew:"+t.id]=e.target.value;}});w.value=drafts["ew:"+t.id]||"";return w;})():null,
+          t.kind==="followup"?null:h("label",{class:"sr",for:"editrep-"+t.id},"Repeats"),
+          t.kind==="followup"?null:(()=>{const r=h("select",{id:"editrep-"+t.id,"data-key":"ep:"+t.id,onchange:e=>{drafts["ep:"+t.id]=e.target.value;renderList();}},h("option",{value:""},"Doesn't repeat"),...Object.keys(REPEATS).map(k=>h("option",{value:k},REPEATS[k])));r.value=drafts["ep:"+t.id]||"";return r;})(),
+          ruleOf(t)&&drafts["ep:"+t.id]?h("label",{class:"sr",for:"editscope-"+t.id},"Which ones to change"):null,
+          ruleOf(t)&&drafts["ep:"+t.id]?(()=>{const r=h("select",{id:"editscope-"+t.id,"data-key":"es:"+t.id,onchange:e=>{drafts["es:"+t.id]=e.target.value;}},h("option",{value:"one"},"Change this one only"),h("option",{value:"all"},"Change this and later ones"));r.value=drafts["es:"+t.id]||"one";return r;})():null,
           h("label",{class:"chk",for:"editrem-"+t.id},"Remind me at"),
           (()=>{const r=h("input",{type:"time",id:"editrem-"+t.id,"data-key":"er:"+t.id,oninput:e=>{drafts["er:"+t.id]=e.target.value;}});r.value=drafts["er:"+t.id]||"";return r;})(),
           h("button",{class:"btn small primary",type:"submit"},"Save"),
           h("button",{class:"btn small",type:"button",onclick:cancelEdit},"Cancel")),
-        h("p",{class:"hint"},"Change the words or the time, and pick a length. Add a day like “fri” at the end to move it. “Remind me at” rings at that time on the task's day, while Pact is open.")));
+        h("p",{class:"hint"},"Change the words or the time, and pick a length. Add a day like “fri” at the end to move it. “Remind me at” rings at that time on the task's day, while Pact is open. A meeting can carry its link or its place; everyone in the circle sees it.")));
     }
     const more=own&&openMore.has(t.id);
     // Reordering: drag the handle onto another task, or use the arrow keys on it, or Move up / Move down under More.
@@ -1864,13 +2202,18 @@ function renderList(){
     const grip=own?h("span",{class:"grab handle",role:"button",tabindex:"0","data-grip":t.id,title:"Drag to move",
       "aria-label":"Move: "+t.text+". Drag it onto another task or onto a day, or press the up or down arrow key.",
       onkeydown:e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();moveBy(sel,t.id,e.key==="ArrowUp"?-1:1);refocus("grip",t.id);}},ic("grip",20)):null;
+    const mLink=t.kind==="meeting"&&!done?linkOf(t.where):"";
     const acts=h("div",{class:"acts"},
-      own&&isToday&&t.status==="todo"&&t.kind!=="followup"&&h("button",{class:"act",type:"button",onclick:()=>setStatus(t.id,"doing")},ic("play",16),"Start"),
+      mLink&&h("a",{class:"act join",href:mLink,target:"_blank",rel:"noopener noreferrer","aria-label":"Open the meeting link ("+hostOf(mLink)+") for: "+t.text,title:hostOf(mLink)},ic("link",16),"Join"),
+      own&&isToday&&t.status==="todo"&&t.kind!=="followup"&&t.kind!=="meeting"&&h("button",{class:"act",type:"button",onclick:()=>setStatus(t.id,"doing")},ic("play",16),"Start"),
       // A follow-up is settled one of two ways: the answer came, or it needs chasing again.
-      own&&!done&&t.kind==="followup"&&h("button",{class:"act",type:"button","aria-label":"Got a reply: "+t.text,onclick:()=>{const dd=myDay(sel),x=dd.tasks.find(y=>y.id===t.id);if(x){x.status="done";x.doneAt=Date.now();saveDay(sel);toast("Closed.");}}},ic("check",16),"Got a reply"),
+      own&&!done&&t.kind==="followup"&&h("button",{class:"act",type:"button","aria-label":"Got a reply: "+t.text,onclick:()=>{const dd=myDay(sel),x=dd.tasks.find(y=>y.id===t.id);if(!x)return;
+        if(sel===today)setStatus(t.id,"done");
+        else{endStretch(x);x.status="done";x.doneAt=Date.now();(x.subs||[]).forEach(y=>{y.done=true;});if(dd.focus&&dd.focus.id===x.id)dd.focus=null;saveDay(sel);}
+        toast("Closed.");}},ic("check",16),"Got a reply"),
       own&&(done||t.kind==="followup")&&dayDiff(sel)>=-BACK&&h("button",{class:"act",type:"button","data-fu":t.id,"aria-expanded":fuFor===t.id?"true":"false","aria-label":(t.kind==="followup"?"Follow up again: ":"Set a follow-up for: ")+t.text,
         onclick:()=>{fuFor=fuFor===t.id?"":t.id;renderList();refocus("fu",t.id);}},ic("arrow",16),h("span",{class:t.kind==="followup"?"":"lbl"},t.kind==="followup"?"Again":"Follow up")),
-      own&&isToday&&!done&&!(focusOf(me.uid)&&focusOf(me.uid).id===t.id)&&h("button",{class:"act",type:"button","aria-label":"Start a focus timer on: "+t.text,
+      own&&isToday&&!done&&t.kind!=="meeting"&&!(focusOf(me.uid)&&focusOf(me.uid).id===t.id)&&h("button",{class:"act",type:"button","aria-label":"Start a focus timer on: "+t.text,
         onclick:()=>{startFocus(t.id);$("now").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}},ic("timer",16),h("span",{class:"lbl"},"Focus")),
       !own&&!done&&!iAmIn&&dayDiff(sel)>=0&&h("button",{class:"act",type:"button","aria-label":"Join "+realName(view)+" on: "+t.text,
         onclick:()=>joinTask(t)},ic("users",16),"Join"),
@@ -1894,6 +2237,7 @@ function renderList(){
         onclick:()=>{openSubs.add(sk);openMore.delete(t.id);renderList();const i=$("sub-"+t.id);if(i)i.focus();}},ic("list",16),subs.length?"Checklist":"Add a checklist"),
       own&&!done&&dayDiff(sel)>=0&&joinOrder().length>1&&h("button",{class:"act",type:"button","data-share":t.id,"aria-expanded":shareFor===t.id?"true":"false",
         onclick:()=>{shareFor=shareFor===t.id?"":t.id;renderList();refocus("share",t.id);}},ic("users",16),"Do it together"),
+      own&&ruleOf(t)&&h("button",{class:"act",type:"button","aria-label":"Stop repeating: "+t.text,onclick:()=>{openMore.delete(t.id);stopRepeat(t.rid,sel);}},ic("repeat",16),"Stop repeating"),
       movable&&h("button",{class:"act",type:"button","data-up":t.id,onclick:()=>{moveBy(sel,t.id,-1);refocus("up",t.id);}},"Move up"),
       movable&&h("button",{class:"act",type:"button","data-down":t.id,onclick:()=>{moveBy(sel,t.id,1);refocus("down",t.id);}},"Move down"),
       !done&&h("a",{class:"act",href:calLink(t.text,sel,t.time,t.mins),target:"_blank",rel:"noopener"},ic("calendar",16),"Add to calendar"),
@@ -1942,7 +2286,7 @@ function renderList(){
   $("meterText").textContent=!total?"":(isToday||sel<today?doneN+" of "+total+" done":total+" planned")+(missedN?" · "+missedN+" missed":"");
 }
 function renderCarry(){
-  const box=$("carry"),left=tasksOf(me.uid,yesterday).filter(t=>t.status!=="done");
+  const box=$("carry"),left=tasksOf(me.uid,yesterday).filter(t=>t.status!=="done"&&t.kind!=="meeting"&&!(t.rid&&tasksOf(me.uid,today).some(x=>x.rid===t.rid)));
   if(!ready||!mine()||!left.length||store.get("pact.carry."+gid,"")===yesterday){box.hidden=true;return;}
   box.replaceChildren(
     h("h2",null,left.length+" unfinished from yesterday"),
@@ -1975,7 +2319,7 @@ function renderStats(){
   $("heat").replaceChildren(...cells);
   $("streak").textContent=streak>1?streak+" days in a row with something finished.":streak===1?"One day with something finished. That counts.":"No finished tasks yet this week. Today is a fine day to start.";
   const mineStreak=streakOf(me.uid),badge=$("streakBadge");
-  badge.replaceChildren(ic("flame",18),mineStreak+(mineStreak===1?" day":" days"));
+  badge.replaceChildren(ic("flame",18),String(mineStreak),h("span",{class:"wide"},mineStreak===1?"day":"days"));   // a phone shows the number alone
   badge.setAttribute("aria-label","Your streak: "+mineStreak+(mineStreak===1?" day":" days"));
   badge.hidden=!ready||!mineStreak;
 }
@@ -2087,7 +2431,7 @@ function renderBanner(){
         h("button",{class:"btn",type:"button",onclick:()=>{close();openChat("all");}},"Reply in chat"),
         h("button",{class:"btn",type:"button",onclick:close},"Not now")));
     b.hidden=false;
-  }else if(pending.length){
+  }else if(ready&&pending.length){
     // A nudge asks "how is it going?", a cheer just needs a thank-you, so each kind has its own replies.
     const n=pending[0],cheer=n.kind==="cheer",set=cheer?CHEER_REPLIES:NUDGE_REPLIES,about=n.task?findTask(me.uid,n.task):null;
     const same=pending.filter(p=>p.kind===n.kind);
@@ -2106,7 +2450,7 @@ function renderBanner(){
     // A timed task has reached its start time: one tap starts it, or push it back five minutes.
     b.classList.remove("cheer");
     const close=()=>{startPrompt="";lastPrompt=Date.now();renderBanner();};
-    const late=startKind==="missed",joint=startKind==="together",long=startKind==="over",spent=long?workedMin(due):0;b.classList.toggle("missed",late);
+    const late=startKind==="missed",joint=startKind==="together",long=startKind==="over",spent=long?workedToday(due):0;b.classList.toggle("missed",late);
     // "missed" = it should have started a while ago: start it first, or give it a new day.
     // "together" = a buddy has just started a task we share.
     if(long)put(b,h("strong",null,ic("timer",24),h("span",null,"“"+due.text+"” has taken "+fmtMins(spent)+(due.mins?"; you planned "+fmtMins(due.mins):"")+". Wrap up?")),
@@ -2130,9 +2474,10 @@ function renderBanner(){
     const t=remNow.id?tasksOf(me.uid,today).find(x=>x.id===remNow.id&&x.status==="todo"):null;
     const close=()=>{remNow=null;renderBanner();};
     b.classList.remove("cheer");
-    put(b,h("strong",null,ic("bell",24),h("span",null,"Reminder: "+remNow.text)),quiet(),
+    put(b,h("strong",null,ic("bell",24),h("span",null,(remNow.plain?"":"Reminder: ")+remNow.text)),quiet(),
       h("div",{class:"row"},
         t&&t.kind!=="meeting"?h("button",{class:"btn",type:"button",onclick:()=>{remNow=null;setStatus(t.id,"doing");}},"Start now"):null,
+        remNow.link?h("a",{class:"btn",href:remNow.link,target:"_blank",rel:"noopener noreferrer",title:hostOf(remNow.link),onclick:()=>setTimeout(close,0)},ic("link",20),"Join the meeting"):null,
         h("button",{class:"btn",type:"button",onclick:close},"OK")));
     b.hidden=false;
   }else if(selfPrompt){
@@ -2149,7 +2494,7 @@ function renderBanner(){
           :h("button",{class:"btn",type:"button",onclick:()=>{close();saveDay(today);}},doing?"Yes, still on it":"Picking one now"),
         h("button",{class:"btn",type:"button",onclick:close},first?"Not now":"Taking a break")));
     b.hidden=false;
-  }else if(playNow()){
+  }else if(ready&&playNow()){
     // A game is being timed: one tap to say it's finished.
     const p=playNow(),mins=Math.max(0,Math.round((Date.now()-p.start)/60000));
     b.classList.remove("cheer");
@@ -2384,7 +2729,7 @@ function renderCalDay(){
     const i=$("calEditTime");if(i)i.focus();
   };
   const openAdd=m=>{
-    calAdd=Math.floor(m/60);calEdit=null;drafts["ca:text"]="";drafts["ca:time"]=hmOf(m);drafts["ca:len"]="0";renderCalendar();
+    calAdd=Math.floor(m/60);calEdit=null;drafts["ca:text"]="";drafts["ca:time"]=hmOf(m);drafts["ca:len"]="0";delete drafts["ca:meet"];renderCalendar();
     const i=$("calAddText");if(i)i.focus();
   };
   const toPlan=e=>{view=e.uid;sel=calDay>=0&&calDay<=AHEAD?k:today;mode="plan";render();};
@@ -2491,7 +2836,7 @@ function renderCalDay(){
       h("label",{class:"chk"},(()=>{const c=h("input",{type:"checkbox",id:"calAddMeet",onchange:e=>{drafts["ca:meet"]=e.target.checked?"1":"";}});c.checked=!!drafts["ca:meet"];return c;})()," Meeting"),
       h("button",{class:"btn small primary",type:"submit"},"Add"),
       calClip.length?h("button",{class:"btn small",type:"button",onclick:()=>{const v=tim.value||drafts["ca:time"]||"";calPaste(k,/^\d\d:\d\d$/.test(v)?minsOf(v):calAdd*60);}},"Paste "+calClip.length+" copied at this time"):null,
-      h("button",{class:"btn small",type:"button",onclick:()=>{calAdd=null;renderCalendar();}},"Cancel")));
+      h("button",{class:"btn small",type:"button",onclick:()=>{calAdd=null;delete drafts["ca:meet"];renderCalendar();}},"Cancel")));
   }
   const rows=[];
   if(loose.length||canAdd){
@@ -2526,7 +2871,7 @@ function retime(day,id,time,mins){
   if(!t){renderCalendar();return;}
   const m=mins==null?t.mins:Math.min(600,Math.max(0,Math.round(Number(mins))||0)),moved=t.time!==time,sized=t.mins!==m;
   if(!moved&&!sized){renderCalendar();return;}
-  t.time=time;t.mins=m;if(moved)placeTimed(d,t);saveDay(day);
+  t.time=time;t.mins=m;t.off=false;if(moved)placeTimed(d,t);saveDay(day);
   const name="“"+t.text.slice(0,40)+"” ";
   toast(!time?name+"has no set time now.":moved?name+"is now at "+time+(sized&&m?" for "+m+" min.":"."):name+(m?"now takes "+m+" min.":"has no set length now."));
 }
@@ -2629,6 +2974,7 @@ function startPlay(g){
 }
 function endPlay(at,quiet,drop){
   const p=playNow();if(!p)return;
+  if(!ready&&!drop){toast("Still loading your plan. Try again in a moment.");return;}
   store.set(playKey(),"");
   if(!drop){
     const mins=Math.min(180,Math.max(1,Math.round(((at||Date.now())-p.start)/60000)));
@@ -2636,7 +2982,7 @@ function endPlay(at,quiet,drop){
   }
   repaintPlay();
 }
-function sweepPlay(){const p=playNow();if(p&&Date.now()-p.start>3*3600000){store.set(playKey(),"");logPlay(p,0);repaintPlay();}}
+function sweepPlay(){if(!ready)return;const p=playNow();if(p&&Date.now()-p.start>3*3600000){store.set(playKey(),"");logPlay(p,0);repaintPlay();}}
 // Stats: who played on which days this week (Monday to Sunday), how long, and the games played most in four weeks.
 function renderGameStats(){
   const box=$("gameStats"),ids=joinOrder(),mon=shift(today,-weekdayIdx),week=[...Array(7)].map((_,i)=>shift(mon,i)),sofar=weekdayIdx+1;
@@ -2792,6 +3138,7 @@ function ringReminder(text,id){
 }
 function checkTimed(){
   if(!ready||!me)return;
+  closeMeetings();growRepeats();
   if(startSnooze&&Date.now()>=startSnooze.at){
     const t=tasksOf(me.uid,today).find(x=>x.id===startSnooze.id);startSnooze=null;
     if(t&&t.status==="todo")fireStart(t);
@@ -2802,19 +3149,24 @@ function checkTimed(){
     if(t.rem&&t.status!=="done"){const r=minsOf(t.rem),rk=today+"|"+t.id+"|rem|"+t.rem;
       if(nowM>=r&&nowM<=r+2&&!reminded.has(rk)){reminded.add(rk);ringReminder(t.text+(t.time?" ("+t.time+")":""),t.id);}}
     // A task in progress that has run past its planned length (or 90 minutes without one): ask once, then every 15 more.
-    if(t.status==="doing"&&!startPrompt){const w=workedMin(t),limit=overNext[t.id]||t.mins||90;
+    if(t.status==="doing"&&!startPrompt){const w=workedToday(t),limit=overNext[t.id]||t.mins||90;
       if(w>=limit){overNext[t.id]=w+15;startPrompt=t.id;startKind="over";freshBanner=true;beep();
         popup("“"+t.text.slice(0,60)+"” is taking a while",fmtMins(w)+" so far"+(t.mins?", "+fmtMins(t.mins)+" planned":"")+".","pact-over");renderBanner();}}
     if(!t.time||t.status!=="todo")return;
     const start=minsOf(t.time),key=today+"|"+t.id+"|"+t.time,meet=t.kind==="meeting";
     if(on&&L&&nowM>=start-L&&nowM<start&&!reminded.has(key+"|lead")){
       reminded.add(key+"|lead");beep();
-      const msg="In "+(start-nowM)+" min: "+t.text+" ("+t.time+")";
+      const msg="In "+(start-nowM)+" min: "+t.text+" ("+t.time+")"+(meet&&t.where&&!linkOf(t.where)?" · "+t.where.slice(0,60):"");
       toast(msg,9000);popup(meet?"Meeting coming up":"Coming up",msg,"pact-lead");
     }
-    // A meeting gets the heads-up and nothing more: no "start now" prompt, no "missed".
+    // A meeting gets the heads-up and a reminder as it begins, which stays up until acknowledged. There is no
+    // "start now" and no "missed": it ends on its own (closeMeetings).
     if(meet){
-      if(on&&!L&&nowM>=start&&nowM<=start+2&&!reminded.has(key+"|start")){reminded.add(key+"|start");beep();toast("Meeting now: "+t.text+" ("+t.time+")",9000);popup("Meeting now",t.text,"pact-lead");}
+      if(on&&nowM>=start&&nowM<=start+2&&!reminded.has(key+"|start")){
+        reminded.add(key+"|start");reminded.add(key+"|lead");
+        const sp=meetSpan(t,today),label="Meeting now: "+t.text+" ("+t.time+"–"+hhmm(sp.e)+")";
+        remNow={text:label+(t.where&&!linkOf(t.where)?" · "+t.where.slice(0,60):""),id:"",plain:true,link:linkOf(t.where)};freshBanner=true;chime();popup("Meeting now",t.text+" ("+t.time+"–"+hhmm(sp.e)+")","pact-start");render();
+      }
       return;
     }
     // A background tab is only woken about once a minute, so the start gets a two-minute window.
@@ -2998,7 +3350,7 @@ async function sendNudge(kind){
 }
 
 /* ---------- circle lifecycle ---------- */
-function stopAll(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];ready=false;members={};days={};nudges=[];comments={};props=[];nudgedTasks.clear();chat=[];dms=[];dmSent=[];dmGot=[];dmOff=true;chatWith="all";chatEdit=null;callDone.clear();edit=null;mode="plan";calOff=0;calDay=0;calAdd=null;calEdit=null;calDrag=false;calSelect=false;calClip=[];calSel.clear();addDateFor="";openMore.clear();calView="day";calHide.clear();openThreads.clear();pomoEls=null;$("streakBadge").hidden=true;$("meBtn").hidden=true;}
+function stopAll(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];ready=false;daysLive=false;members={};days={};nudges=[];comments={};props=[];nudgedTasks.clear();chat=[];dms=[];dmSent=[];dmGot=[];dmOff=true;chatWith="all";chatEdit=null;callDone.clear();edit=null;mode="plan";calOff=0;calDay=0;calAdd=null;calEdit=null;calDrag=false;calSelect=false;calClip=[];calSel.clear();addDateFor="";openMore.clear();calView="day";calHide.clear();openThreads.clear();pomoEls=null;$("streakBadge").hidden=true;$("meBtn").hidden=true;}
 /* ---------- my private document: circles and reminders ---------- */
 const userRef=()=>doc(db,"users",me.uid);
 const REPS={once:"Once",daily:"Every day",weekdays:"Weekdays",weekly:"Weekly"};
@@ -3012,22 +3364,28 @@ function cleanCircles(c){
   const o=c&&typeof c==="object"?c:{};
   return Object.keys(o).filter(id=>/^[A-Za-z0-9]{10,40}$/.test(id)&&o[id]).map(id=>({id,name:String(o[id].name||"Circle").slice(0,40),at:Number(o[id].at)||0})).sort((a,b)=>b.at-a.at);
 }
-const localRems=()=>{try{return cleanRems(JSON.parse(store.get("pact.rem","[]")));}catch(e){return [];}};
+// The copy kept on this device is filed under the account, so it never reaches someone else who signs in here.
+const remKey=()=>"pact.rem."+(me?me.uid:"");
+const localRems=()=>{try{return cleanRems(JSON.parse(store.get(remKey(),"[]")));}catch(e){return [];}};
 const myReminders=()=>userOff?localRems():userDoc.reminders;
 function watchUser(){
   if(userUnsub)userUnsub();
   let first=true;
   userUnsub=onSnapshot(userRef(),snap=>{
     const x=snap.data()||{};userOff=false;
-    userDoc={circles:cleanCircles(x.circles),reminders:cleanRems(x.reminders)};
-    // Reminders made on this device before the account could hold them move to the account once.
-    if(first&&!userDoc.reminders.length&&localRems().length){userDoc.reminders=localRems();setDoc(userRef(),{reminders:userDoc.reminders},{merge:true}).catch(()=>{});}
-    first=false;store.set("pact.rem",JSON.stringify(userDoc.reminders));
+    userDoc={circles:cleanCircles(x.circles),reminders:cleanRems(x.reminders),repeats:cleanReps(x.repeats)};
+    store.set(repKey(),JSON.stringify(userDoc.repeats));userLoaded=true;
+    // Reminders made on this device before accounts could hold them (the old, unfiled copy) move to the account once.
+    if(first){let old=[];try{old=cleanRems(JSON.parse(store.get("pact.rem","[]")));}catch(e){}
+      if(old.length&&!userDoc.reminders.length){userDoc.reminders=old;setDoc(userRef(),{reminders:old},{merge:true}).catch(()=>{});}
+      store.del("pact.rem");}
+    first=false;store.set(remKey(),JSON.stringify(userDoc.reminders));
     renderMine();
-  },()=>{userOff=true;userDoc={circles:[],reminders:[]};renderMine();});
+    if(ready&&!$("app").hidden)renderList();
+  },()=>{userOff=true;userLoaded=true;userDoc={circles:[],reminders:[],repeats:[]};renderMine();});
 }
 async function saveReminders(list){
-  list=cleanRems(list);store.set("pact.rem",JSON.stringify(list));
+  list=cleanRems(list);store.set(remKey(),JSON.stringify(list));
   if(userOff){renderMine();return;}
   userDoc.reminders=list;renderMine();
   try{await setDoc(userRef(),{reminders:list},{merge:true});}catch(e){note("Couldn't save that reminder. Try again.");}
@@ -3097,6 +3455,7 @@ function start(){
   try{history.replaceState(null,"","?g="+gid);}catch(e){}
   rememberCircle();
   show("app");render();renderMine();
+  if(store.get("pact.guide","")!=="1")openGuide();
   const fail=()=>note("Lost the connection to the circle. Reload the page to reconnect.");
   let firstMembers=true;
   unsubs.push(onSnapshot(col("members"),snap=>{
@@ -3106,7 +3465,12 @@ function start(){
     renderProfileForm();
     render();
   },fail));
-  unsubs.push(onSnapshot(query(col("days"),where("day",">=",shift(today,-BACK)),where("day","<=",shift(today,AHEAD))),snap=>{
+  unsubs.push(onSnapshot(query(col("days"),where("day",">=",shift(today,-BACK)),where("day","<=",shift(today,AHEAD))),{includeMetadataChanges:true},snap=>{
+    daysLive=!snap.metadata.fromCache;
+    // Offline when the page opened: an empty offline copy is not the plan. Wait for the real one.
+    if(!daysLive&&!ready){clearTimeout(waitTimer);waitTimer=setTimeout(()=>{if(!ready&&me&&!$("app").hidden){waiting=true;note("Waiting for a connection to load your plan…");}},4000);return;}
+    if(ready&&!snap.docChanges().length)return;   // only the "saved / from the server" flags changed
+    clearTimeout(waitTimer);if(waiting){waiting=false;note("");}
     const fresh={};snap.forEach(d=>{if(/^.+_\d{4}-\d\d-\d\d$/.test(d.id))fresh[d.id]=cleanDay(d.data(),d.id);});
     for(const k in days)if(busy(k))fresh[k]=days[k];
     days=fresh;ready=true;checkTogether();render();
@@ -3120,7 +3484,7 @@ function start(){
       if(x.kind==="task"){
         const pr={id:d.id,day:/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:today,from:String(x.from||""),to:String(x.to||""),msg:String(x.msg||"").replace(/\s+/g," ").trim().slice(0,120),
           time:/^\d\d:\d\d$/.test(x.time)?x.time:"",mins:Number(x.mins)>0?Math.min(600,Math.round(Number(x.mins))):0,at:Number(x.at)||0,reply:String(x.reply||""),repliedAt:Number(x.repliedAt)||0,
-          sid:String(x.sid||"").slice(0,24)};
+          sid:String(x.sid||"").slice(0,24),meet:x.meet===true,where:x.meet===true?String(x.where||"").replace(/\s+/g," ").trim().slice(0,300):""};
         if(pr.msg&&pr.from&&pr.to)sugg.push(pr);
         return;
       }
@@ -3134,7 +3498,7 @@ function start(){
       const n={id:d.id,day:String(x.day||""),from:String(x.from||""),to:String(x.to||""),kind:x.kind==="cheer"||x.kind==="comment"?x.kind:"nudge",
         task:String(x.task||"").slice(0,24),msg:String(x.msg||"").slice(0,140),at:Number(x.at)||0,reply:String(x.reply||"")};
       if(n.kind==="comment"){if(n.task&&n.msg)(cm[n.to+"|"+n.task]||(cm[n.to+"|"+n.task]=[])).push(n);}
-      else if(n.day===today)list.push(n);
+      else if(n.day===today||(n.at&&Date.now()-n.at<12*3600000))list.push(n);   // "today" by my date, or by the clock: a buddy in another time zone may be on a different date
     });
     for(const k in cm)cm[k].sort((a,b)=>a.at-b.at);
     comments=cm;
@@ -3255,7 +3619,12 @@ function wire(){
   $("stuckForm").addEventListener("submit",e=>{e.preventDefault();sendStuck();});
   $("inviteBtn").addEventListener("click",()=>copyText(location.origin+location.pathname+"?g="+gid,$("inviteStatus"),"Invite link copied. Anyone who opens it can join this circle, so send it only to your buddies."));
   $("addLenSlot").replaceWith(lenSelect("addLen",0));
-  $("addForm").addEventListener("submit",e=>{e.preventDefault();const i=$("addInput"),l=$("addLen"),dt=$("addDate"),tm=$("addTime");if(!i.value.trim())return;if(mine()){addTask(i.value,l.value,dt.value,tm.value,$("addMeet").checked);$("addMeet").checked=false;}else suggestTask(i.value,l.value,dt.value,tm.value);i.value="";l.value="0";tm.value="";dt.value=sel;i.focus();});
+  $("addMeet").addEventListener("change",()=>{const w=$("addWhere");w.hidden=!$("addMeet").checked;if(!w.hidden)w.focus();});
+  $("addForm").addEventListener("submit",async e=>{e.preventDefault();const i=$("addInput"),l=$("addLen"),dt=$("addDate"),tm=$("addTime"),typed=i.value;if(!typed.trim())return;
+    const own=mine(),ok=own?addTask(typed,l.value,dt.value,tm.value,$("addMeet").checked,$("addWhere").value,$("addRep").value):await suggestTask(typed,l.value,dt.value,tm.value);
+    if(!ok)return;   // nothing was added or sent: what was typed stays
+    if(own){$("addMeet").checked=false;$("addWhere").value="";$("addWhere").hidden=true;$("addRep").value="";}
+    if(i.value===typed)i.value="";l.value="0";tm.value="";dt.value=sel;i.focus();});
   $("meBtn").addEventListener("click",()=>{
     view=me.uid;sel=today;mode="plan";render();
     const d=$("settings");d.open=true;d.scrollIntoView({block:"start"});d.querySelector("summary").focus();
@@ -3394,11 +3763,19 @@ function wire(){
   });
   setInterval(()=>{
     // "today" is fixed when the page loads. A tab left open past midnight starts over on the new day.
-    if(dayKey(new Date())!==today&&!$("addInput").value&&!$("nudgeMsg").value){location.reload();return;}
+    if(dayKey(new Date())!==today){
+      // First close out what was still running, and let that save; then start over, unless something is being typed.
+      const d=ready&&me?days[me.uid+"_"+today]:null;
+      if(d&&settled()&&(d.focus||d.tasks.some(t=>t.status==="doing"))){d.tasks.forEach(t=>endStale(t,today));d.focus=null;saveDay(today);return;}
+      const act=document.activeElement,typing=act&&/^(INPUT|TEXTAREA)$/.test(act.tagName)&&!/^(checkbox|radio|button|submit)$/.test(act.type)&&!!act.value;
+      const held=["addInput","nudgeMsg","chatInput","stuckMsg","remText","gameUrl","createCircle","pasteLink"].some(id=>$(id)&&$(id).value)
+        ||!!edit||calAdd!=null||!!calEdit||Object.keys(drafts).some(k=>/^(c|s):/.test(k)&&drafts[k]);
+      if(!typing&&!held&&!Object.keys(q).some(busy)&&navigator.onLine!==false){location.reload();return;}
+    }
     if(!ready||!me)return;
     const mins=Number($("selfEvery").value)||0;
     // No "still on it?" while a focus timer is running; the timer is the check.
-    if(mins&&!selfPrompt&&!focusOf(me.uid)&&Date.now()-lastPrompt>=mins*60000&&tasksOf(me.uid,today).some(t=>t.status!=="done")){
+    if(mins&&!selfPrompt&&!focusOf(me.uid)&&!meetingNow(me.uid)&&Date.now()-lastPrompt>=mins*60000&&tasksOf(me.uid,today).some(t=>t.status!=="done")){
       const on=tasksOf(me.uid,today).find(t=>t.status==="doing");
       const late=on?[]:missedToday(me.uid);
       selfPrompt=true;freshBanner=true;beep();
@@ -3413,6 +3790,9 @@ function wire(){
   setInterval(checkTimed,5000);
   setInterval(()=>{if(!ready||!me)return;sweepPlay();if(playNow()&&!$("banner").contains(document.activeElement))repaintPlay();},30000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ready&&me&&playNow())repaintPlay();});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>30000)holdUntil=Date.now()+3000;});
+  addEventListener("online",()=>{holdUntil=Date.now()+3000;if(me&&!$("app").hidden)note("");});
+  addEventListener("offline",()=>{if(me&&!$("app").hidden)note("You're offline. Changes are saved when the connection is back; keep this tab open until then.");});
   setInterval(()=>{const l=$("calNowLine");if(!l||calDrag)return;const n=new Date();l.style.top=((n.getHours()*60+n.getMinutes()-Number(l.dataset.lo)*60)/60*CAL_H)+"px";},60000);   // timed tasks are checked often so the start chime is on time
 }
 async function signIn(fn){
@@ -3434,7 +3814,7 @@ else{
   const fb=initializeApp(cfg);auth=getAuth(fb);db=getFirestore(fb);
   wire();
   onAuthStateChanged(auth,u=>{me=u;
-    if(!u){if(userUnsub){userUnsub();userUnsub=null;}userOff=true;userDoc={circles:[],reminders:[]};stopAll();show("signin");}
+    if(!u){if(userUnsub){userUnsub();userUnsub=null;}userOff=true;userLoaded=false;userDoc={circles:[],reminders:[],repeats:[]};stopAll();show("signin");}
     else{watchUser();enter();}});
 }
 </script>
