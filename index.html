@@ -240,6 +240,28 @@ input[type=text]:focus,input[type=number]:focus,input[type=time]:focus,input[typ
 .now.min{padding:10px 12px 10px 18px}
 .now-min{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;min-width:0}
 .now-min span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.now .meta.stepof{font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.now-subs{border-top:2px solid rgba(41,22,0,.16);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.also .now-subs{border-top:0;padding-top:0}
+.now-subt{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 10px;border:0;border-radius:14px;background:rgba(41,22,0,.1);color:var(--on-hero);font:800 15px/1 var(--body);font-variant-numeric:tabular-nums;cursor:pointer}
+.now-subs ul{display:flex;flex-direction:column;gap:2px}
+.now-subs li{display:flex;align-items:center;gap:10px;min-height:46px;border-radius:12px;padding:2px 6px}
+.now-subs li.cur{background:rgba(41,22,0,.13)}
+.now-subs .stext{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.now-subs li.done .stext{text-decoration:line-through;opacity:.72}
+.now-subs .subcheck{border-color:var(--on-hero)}
+.now-subs li.done .subcheck{background:var(--on-hero);color:var(--hero)}
+.now-subs span.subcheck{border-color:rgba(41,22,0,.4)}
+.now-subs .cform{display:flex;gap:8px;align-items:center}
+.now-subs .cform input{flex:1;min-height:44px;border-color:transparent}
+.now .btn.tbtn.stepf{min-height:38px;padding:0 10px;font-size:14px;gap:5px;flex:none}
+.now .btn.tbtn.stepf.on{background:var(--on-hero);color:var(--hero)}
+.nowtag{font:800 12px/1 var(--body);border-radius:999px;padding:6px 9px;background:var(--on-hero);color:var(--hero);flex:none}
+.subs li.cur{background:var(--amber-soft);border-radius:12px;box-shadow:0 0 0 4px var(--amber-soft)}
+.act.stepf{min-height:36px;flex:none}
+.act.stepf.on{background:var(--ink-btn);color:var(--on-ink-btn)}
+.dchip.nav{min-width:56px;color:var(--muted);border-style:dashed}
+.dchip.nav:disabled{opacity:.4;cursor:default}
 .also{border-top:2px solid rgba(41,22,0,.18);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .also-txt{display:flex;flex-direction:column;gap:5px;min-width:0}
 .also b{font:700 21px/1.15 var(--display);overflow-wrap:anywhere}
@@ -847,6 +869,7 @@ dialog.guide::backdrop{background:rgba(15,23,42,.55)}
               </form>
               <p class="hint" id="addHint" style="margin-top:8px" aria-live="polite">Leave the time empty for a task you can do any time. You can also just type it: <em>Call the bank 14:30 20m fri</em>.</p>
             </div>
+            <p class="hint" id="pastNote" hidden></p>
             <ul id="list" aria-label="Commitments for the selected day"></ul>
             <div class="props sentbox" id="sent" hidden></div>
           </section>
@@ -1037,12 +1060,14 @@ dialog.guide::backdrop{background:rgba(15,23,42,.55)}
           <li><b>Two at once.</b> Up to two tasks can be in progress together. The time you really spend on each is counted.</li>
           <li><b>Focus timer.</b> Press Focus on a task for a 15, 25 or 50 minute block with a break after it.</li>
           <li><b>Checklist.</b> More → “Add a checklist” puts a list under a task (a grocery list under “Groceries”). Finishing the task ticks the lot.</li>
+          <li><b>Steps in the top card.</b> While a task is in progress, its checklist is in the card at the top too: fold it open or shut, tick steps, add steps. Press Focus on a step and the card shows that step as the thing you're on; “Step done” ticks it and moves you to the next.</li>
           <li><b>Meetings.</b> Tick “Meeting” when you add or edit a task with a time. You're reminded before it and as it begins; when its time is up Pact ticks it off and logs the time, without you pressing anything. Add the meeting's link for a Join button, or type where it is (“Room 4”, “in person”).</li>
           <li><b>Repeating.</b> Pick “Every day”, “On weekdays”, “Every week”, “Every 2 weeks” or “Every month” when you add or edit a task or a meeting. Pact puts it into your plan two weeks ahead. Remove one and only that one goes; “Stop repeating” under More ends it.</li>
           <li><b>Follow-ups.</b> Sent a message and waiting for an answer? “Follow up” puts a reminder task on a later day.</li>
           <li><b>Remind me at.</b> Edit a task to set a time for a reminder about it.</li>
           <li><b>Moving things.</b> Drag a task up or down, or onto another day in the row of days. On a phone, drag it by the six dots. “Move to tomorrow” is under More.</li>
           <li><b>Other days.</b> Plan up to two months ahead: pick a day in the row of days, or end a task with a day, like <em>fri</em>.</li>
+          <li><b>Earlier days.</b> Press “Earlier” at the start of the row of days, or pick a date, to look back up to 30 days. “Bring to today” puts a task back into today's plan and opens it again, even one that was ticked off by mistake.</li>
         </ul>
       </details>
       <details>
@@ -1053,6 +1078,7 @@ dialog.guide::backdrop{background:rgba(15,23,42,.55)}
           <li><b>Change the day.</b> In the Week view, drag a task onto another day.</li>
           <li><b>Copy tasks.</b> Press Select, pick tasks (yours or a buddy's), press Copy, then paste them into any day from today on.</li>
           <li><b>Add from here.</b> Press + or an empty spot in the Day view to add an appointment.</li>
+          <li><b>Looking back.</b> The calendar goes back 30 days. Press a task on a past day to open that day in the plan.</li>
         </ul>
       </details>
       <details>
@@ -1190,7 +1216,7 @@ const shift=(k,n)=>{const d=keyDate(k);return dayKey(new Date(d.getFullYear(),d.
 const today=dayKey(new Date()),yesterday=shift(today,-1),HORIZON=7,BACK=30,AHEAD=60;   // day chips show a week; plans can be made up to AHEAD days out
 const hhmm=ts=>{const d=new Date(ts);return pad(d.getHours())+":"+pad(d.getMinutes());};
 function dayName(k,long){
-  if(k===today)return "Today";if(k===shift(today,1))return "Tomorrow";
+  if(k===today)return "Today";if(k===shift(today,1))return "Tomorrow";if(k===yesterday)return "Yesterday";
   return keyDate(k).toLocaleDateString(undefined,long?{weekday:"long",day:"numeric",month:"short"}:{weekday:"long"});
 }
 function ago(ts){const m=Math.max(0,Math.round((Date.now()-ts)/60000));
@@ -1338,11 +1364,11 @@ function findTask(uid,id){
 }
 function toast(msg,ms){const t=$("toast");t.hidden=true;t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true;},ms||3200);}
 const dayDiff=k=>Math.round((keyDate(k)-keyDate(today))/86400000);
-const dayWords=k=>dayName(k,true).replace(/^(Today|Tomorrow)$/,m=>m.toLowerCase());
-// Every date on screen is a link: today and later open in the plan (unless the calendar is asked for), the past in the calendar.
+const dayWords=k=>dayName(k,true).replace(/^(Today|Tomorrow|Yesterday)$/,m=>m.toLowerCase());
+// Every date on screen is a link: it opens that day in the plan (unless the calendar is asked for), as far back as plans are kept.
 function openDay(k,where){
   const n=dayDiff(k);
-  if(where!=="calendar"&&n>=0&&n<=AHEAD){sel=k;mode="plan";}
+  if(where!=="calendar"&&n>=-BACK&&n<=AHEAD){sel=k;mode="plan";}
   else{calView="day";calDay=Math.min(AHEAD,Math.max(-BACK,n));calAdd=null;mode="calendar";}
   render();
   (mode==="plan"?$("dayTitle"):$("calTitle")).scrollIntoView({block:"center"});
@@ -1369,6 +1395,7 @@ function cleanDay(raw,id){
     rem:/^\d\d:\d\d$/.test(t.rem)?t.rem:"",                   // "remind me at" time on the task's day
     where:t.kind==="meeting"?String(t.where||"").replace(/\s+/g," ").trim().slice(0,300):"",   // a meeting's link, or where it is held
     rid:String(t.rid||"").slice(0,12),                        // the repeating rule this task came from, if any
+    cur:String(t.cur||"").slice(0,12),                        // the checklist step being worked on now, if one was picked
     off:!!t.off,                                              // a meeting I reopened after it ended: don't tick it off again
     // log = the stretches this task was really in progress (start and end, ms), newest last
     log:Array.isArray(t.log)?t.log.filter(x=>x&&Number(x.s)>0&&Number(x.e)>Number(x.s)).slice(-12).map(x=>({s:Number(x.s),e:Number(x.e)})):[],
@@ -1423,18 +1450,18 @@ const doneOf=(uid,day)=>tasksOf(uid,day).filter(t=>t.status==="done").length;
 function streakOf(uid){let s=0;for(let i=0;i<=BACK;i++){if(doneOf(uid,shift(today,-i)))s++;else if(i>0)break;}return s;}
 
 /* ---------- calendar links ---------- */
-function calLink(title,key,time,mins,daily){
-  const d0=keyDate(key),enc=encodeURIComponent,pref=store.get("pact.cal","google");
+function calLink(title,key,time,mins,daily,where){
+  const d0=keyDate(key),enc=encodeURIComponent,pref=store.get("pact.cal","google"),loc=where?"&location="+enc(String(where).slice(0,300)):"";
   if(!time){
     const next=shift(key,1);
-    if(pref==="outlook")return "https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&allday=true&subject="+enc(title)+"&startdt="+key+"&enddt="+next;
-    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+enc(title)+"&dates="+key.replace(/-/g,"")+"/"+next.replace(/-/g,"");
+    if(pref==="outlook")return "https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&allday=true&subject="+enc(title)+"&startdt="+key+"&enddt="+next+loc;
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+enc(title)+"&dates="+key.replace(/-/g,"")+"/"+next.replace(/-/g,"")+loc;
   }
   const [hh,mm]=time.split(":").map(Number);
   const s=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),hh,mm),e=new Date(s.getTime()+(mins||30)*60000);
   const z=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
-  if(pref==="outlook")return "https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject="+enc(title)+"&startdt="+enc(s.toISOString())+"&enddt="+enc(e.toISOString());
-  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+enc(title)+"&dates="+z(s)+"/"+z(e)+(daily?"&recur="+enc("RRULE:FREQ=DAILY"):"");
+  if(pref==="outlook")return "https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject="+enc(title)+"&startdt="+enc(s.toISOString())+"&enddt="+enc(e.toISOString())+loc;
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+enc(title)+"&dates="+z(s)+"/"+z(e)+(daily?"&recur="+enc("RRULE:FREQ=DAILY"):"")+loc;
 }
 
 /* ---------- my writes ---------- */
@@ -1641,10 +1668,23 @@ function addSubs(day,id,raw){
 function toggleSub(day,id,subId){
   const t=myDay(day).tasks.find(x=>x.id===id),x=t&&(t.subs||[]).find(y=>y.id===subId);if(!x)return;
   x.done=!x.done;
+  // Ticking the step I was on moves me to the next one that is still open.
+  if(x.done&&t.cur===subId){const i=t.subs.indexOf(x),nx=t.subs.slice(i+1).concat(t.subs.slice(0,i)).find(y=>!y.done);t.cur=nx?nx.id:"";}
   if(x.done&&t.subs.every(y=>y.done)&&t.status!=="done")toast("Everything on the list is ticked.");
   saveDay(day);
 }
-function removeSub(day,id,subId){const t=myDay(day).tasks.find(x=>x.id===id);if(!t)return;t.subs=(t.subs||[]).filter(y=>y.id!==subId);saveDay(day);}
+function removeSub(day,id,subId){const t=myDay(day).tasks.find(x=>x.id===id);if(!t)return;t.subs=(t.subs||[]).filter(y=>y.id!==subId);if(t.cur===subId)t.cur="";saveDay(day);}
+/* One step of a checklist can be picked as "the step I'm on". The top card then shows that step, with the task
+   as its context, and the focus timer counts for it. Picking a step starts its task if it wasn't in progress. */
+const curSub=t=>(t&&t.cur&&(t.subs||[]).find(x=>x.id===t.cur&&!x.done))||null;
+function focusSub(id,subId){
+  const d=myDay(today),t=d.tasks.find(x=>x.id===id),x=t&&(t.subs||[]).find(y=>y.id===subId);
+  if(!x||x.done||t.status==="done"||t.kind==="meeting")return;
+  if(t.cur===subId&&t.status==="doing"){t.cur="";saveDay(today);return;}   // pressed again: no step picked
+  if(tooMany(d,t)){toast("Two tasks are already in progress. Finish one or put one aside first.",5000);return;}
+  t.cur=subId;
+  if(t.status!=="doing")setStatus(id,"doing");else saveDay(today);
+}
 /* Doing a task together. Everyone keeps their own copy in their own plan (nobody can write in someone else's);
    the copies are tied by a shared id: the first task's own id. Whoever has a copy shows up on everyone's card. */
 const sidOf=t=>t.sid||t.id;
@@ -1772,6 +1812,28 @@ function setStatus(id,status){
   if(status==="done"&&d.tasks.every(x=>x.status==="done")){celebrate();toast("Everything for today is done. Nice work.");}
   saveDay(today);
 }
+/* A task on a day that is over can come back to today: moved there and open again, even if it was ticked off
+   (ticked by mistake, or not really finished). A time of day that has already passed today is dropped, so it
+   doesn't arrive as "missed" (and a meeting isn't ticked off again on the spot). */
+const nowMins=()=>{const n=new Date();return n.getHours()*60+n.getMinutes();};
+function bringToday(day,id){
+  const t=myDay(day).tasks.find(x=>x.id===id);if(!t||day>=today)return;
+  const was=t.status==="done",before=tasksOf(me.uid,today).length,hadTime=t.time,oldRid=t.rid;
+  if(t.time&&minsOf(t.time)<=nowMins())t.time="";
+  if(t.rid&&tasksOf(me.uid,today).some(x=>x.rid===t.rid))t.rid="";   // today already has its own copy of that repeating task
+  moveTasks(day,today,[id]);
+  if(tasksOf(me.uid,today).length>before)toast((was?"Back in today's plan, open again.":"Moved to today.")+(hadTime&&!t.time?" Its time ("+hadTime+") has passed, so it has none now.":""),6000);
+  else{t.time=hadTime;t.rid=oldRid;}
+}
+// The same thing once more: a fresh copy for today; the finished one stays where it is.
+function againToday(day,id){
+  const t=myDay(day).tasks.find(x=>x.id===id),d=myDay(today);if(!t)return;
+  if(d.tasks.length>=30){note("Today is full. Remove something there first.");return;}
+  const rnd=()=>Math.random().toString(36).slice(2,10);
+  const n={id:rnd(),text:t.text,time:t.time&&minsOf(t.time)>nowMins()?t.time:"",mins:t.mins,status:"todo",startedAt:0,doneAt:0,kind:t.kind||"",where:t.kind==="meeting"?t.where||"":"",
+    subs:(t.subs||[]).map(x=>({id:rnd(),text:x.text,done:false})),pomos:0};
+  d.tasks.push(n);placeTimed(d,n);saveDay(today);toast("Added to today as a new task.");
+}
 function removeTask(key,id){const d=myDay(key);d.tasks=d.tasks.filter(x=>x.id!==id);if(d.focus&&d.focus.id===id)d.focus=null;saveDay(key);}
 function moveTasks(from,to,ids){
   const a=myDay(from),b=myDay(to),moving=a.tasks.filter(t=>ids.includes(t.id));
@@ -1780,7 +1842,7 @@ function moveTasks(from,to,ids){
   a.tasks=a.tasks.filter(t=>!ids.includes(t.id));
   if(a.focus&&ids.includes(a.focus.id))a.focus=null;
   moving.forEach(t=>{if(from<today)endStale(t,from);else endStretch(t);});
-  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",sid:t.sid||"",kind:t.kind||"",where:t.where||"",rid:t.rid||"",rem:t.rem||"",log:(t.log||[]).slice(),subs:(t.subs||[]).map(x=>({id:x.id,text:x.text,done:x.done})),pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
+  moving.forEach(t=>{const n={id:t.id,text:t.text,time:t.time,mins:t.mins,status:"todo",startedAt:0,doneAt:0,by:t.by||"",sid:t.sid||"",kind:t.kind||"",where:t.where||"",rid:t.rid||"",rem:t.rem||"",cur:t.cur||"",log:(t.log||[]).slice(),subs:(t.subs||[]).map(x=>({id:x.id,text:x.text,done:x.done})),pomos:t.pomos||0};b.tasks.push(n);placeTimed(b,n);});
   saveDay(from);saveDay(to);
 }
 // Reordering inside one day: put task `id` just before or after task `targetId`.
@@ -1966,6 +2028,33 @@ function pickStep(d){
 // On a buddy's plan the top card gets a Nudge button for the task it shows.
 const heroNudge=t=>h("button",{class:"btn",type:"button","data-hero":"nudge",disabled:nudgedTasks.has(t.id)?true:null,
   "aria-label":"Nudge "+realName(view)+" about: "+t.text,onclick:()=>nudgeTask(t)},ic("bell",20),nudgedTasks.has(t.id)?"Nudged":"Nudge about this");
+const nowOpen=new Map();   // checklists opened or closed by hand in the top card, by task id
+// The checklist of a task in progress, inside the top card: fold it open or shut, tick steps, pick the step to work on.
+function nowSubs(t,main){
+  const own=mine(),subs=t.subs||[];
+  if(!subs.length&&!own)return null;
+  const open=nowOpen.has(t.id)?nowOpen.get(t.id):main&&subs.length>0&&store.get("pact.nowsubs","")!=="closed";
+  const dn=subs.filter(x=>x.done).length,cur=curSub(t),ak="ns:"+t.id;
+  const tog=h("button",{class:"now-subt",type:"button","data-nk":"subt:"+t.id,"aria-expanded":open?"true":"false",
+    "aria-label":(subs.length?"Checklist, "+dn+" of "+subs.length+" ticked. ":"Break this task into steps. ")+(open?"Close":"Open")+" it.",
+    onclick:()=>{nowOpen.set(t.id,!open);if(main&&subs.length)store.set("pact.nowsubs",open?"closed":"");renderNow();
+      if(!open&&!subs.length){const i=$("nsub-"+t.id);if(i)i.focus();}}},
+    ic("list",17),subs.length?"Checklist · "+dn+" of "+subs.length:"Add steps",ic(open?"down":"right",15));
+  if(!open)return h("div",{class:"now-subs"},tog);
+  const inp=own?h("input",{type:"text",id:"nsub-"+t.id,"data-key":ak,maxlength:"300",placeholder:subs.length?"Add a step":"First step, second step",oninput:e=>{drafts[ak]=e.target.value;}}):null;
+  if(inp)inp.value=drafts[ak]||"";
+  return h("div",{class:"now-subs"},tog,
+    subs.length?h("ul",{"aria-label":"Checklist for "+t.text},...subs.map(x=>h("li",{class:(x.done?"done":"")+(cur===x?" cur":"")},
+      own?h("button",{class:"subcheck",type:"button",role:"checkbox","aria-checked":x.done?"true":"false","aria-label":x.text,"data-nk":"sub:"+x.id,
+        onclick:()=>toggleSub(today,t.id,x.id)},ic("check",16)):h("span",{class:"subcheck","aria-hidden":"true"},ic("check",16)),
+      h("span",{class:"stext"},x.text,own?null:h("span",{class:"sr"},x.done?" (ticked)":" (not ticked)")),
+      cur===x&&!own?h("span",{class:"nowtag"},"On this now"):null,
+      own&&!x.done&&t.kind!=="meeting"?h("button",{class:"btn tbtn stepf"+(cur===x?" on":""),type:"button","data-nk":"foc:"+x.id,"aria-pressed":cur===x?"true":"false",
+        "aria-label":(cur===x?"Stop focusing on this step: ":"Focus on this step: ")+x.text,onclick:()=>focusSub(t.id,x.id)},ic("target",16),cur===x?"On it":"Focus"):null))):null,
+    own?h("form",{class:"cform",autocomplete:"off",onsubmit:e=>{e.preventDefault();const v=drafts[ak]||inp.value;drafts[ak]="";addSubs(today,t.id,v);}},
+      h("label",{class:"sr",for:"nsub-"+t.id},"Add steps to "+t.text),inp,
+      h("button",{class:"btn tbtn",type:"submit"},"Add")):null);
+}
 function renderNow(){
   const box=$("now"),tasks=tasksOf(view,today),day=days[view+"_"+today],who=realName(view);
   const cands=ready?pickCands(view):[],at=mine()?Math.max(0,cands.findIndex(t=>t.id===pickId)):0;
@@ -1978,7 +2067,7 @@ function renderNow(){
   if(closed){
     pomoEls=null;
     put(box,h("div",{class:"now-min"},
-      h("span",null,doing?"Now: "+doing.text+(also?" + "+also.text:""):meetNow?"In a meeting: "+meetNow.text:next?(late?"Missed: ":"Next: ")+next.text:tasks.length?"All done for today":"Nothing planned yet"),
+      h("span",null,doing?"Now: "+(curSub(doing)?curSub(doing).text+" · ":"")+doing.text+(also?" + "+also.text:""):meetNow?"In a meeting: "+meetNow.text:next?(late?"Missed: ":"Next: ")+next.text:tasks.length?"All done for today":"Nothing planned yet"),
       h("button",{class:"btn tbtn",type:"button","data-hero":"open",onclick:()=>{store.set("pact.hero","");renderNow();const b=$("now").querySelector('[data-hero="close"]');if(b)b.focus();}},"Show")));
     return;
   }
@@ -1986,15 +2075,18 @@ function renderNow(){
   pomoEls=null;
   if(!ready){txt.push(h("span",{class:"label"},"Now"),h("span",{class:"what loading"},"Loading today…"));}
   else if(doing){
-    const brk=timing&&f.kind==="break";
-    txt.push(h("span",{class:"label"},timing?(brk?(mine()?"On a break from":who+" is on a break from"):(mine()?"Focusing on":who+" is focusing on")):mine()?"Now":who+" is on"),h("span",{class:"what"},doing.text));
+    const brk=timing&&f.kind==="break",step=curSub(doing);
+    txt.push(h("span",{class:"label"},timing?(brk?(mine()?"On a break from":who+" is on a break from"):(mine()?"Focusing on":who+" is focusing on")):mine()?"Now":who+" is on"),h("span",{class:"what"},step?step.text:doing.text));
+    // A picked step leads; the task it belongs to is named under it.
+    if(step)txt.push(h("span",{class:"meta stepof"},"Step "+(doing.subs.indexOf(step)+1)+" of "+doing.subs.length+" · "+doing.text));
     const mins=doing.startedAt?Math.max(0,Math.round((Date.now()-doing.startedAt)/60000)):0;
     txt.push(h("span",{class:"meta"},timing
       ?(brk?"Break":"Focus block")+" · "+f.mins+" min"+(f.end?" · ends "+hhmm(f.end):" · paused")+(doing.pomos?" · "+doing.pomos+(doing.pomos===1?" block":" blocks")+" done":"")
       :(doing.startedAt?"Started "+hhmm(doing.startedAt)+" · "+mins+" min in":"In progress")+(doing.mins?" · planned "+doing.mins+" min":"")));
     if(mine()){
+      if(step)btns.push(h("button",{class:"btn",type:"button","data-nk":"stepdone","aria-label":"Step done: "+step.text,onclick:()=>toggleSub(today,doing.id,step.id)},ic("check",20),"Step done"));
       btns.push(
-        h("button",{class:"btn",type:"button",onclick:()=>setStatus(doing.id,"done")},ic("check",20),"Done"),
+        h("button",{class:"btn"+(step?" ghost":""),type:"button","data-nk":"done","aria-label":step?"Finish the whole task: "+doing.text:null,onclick:()=>setStatus(doing.id,"done")},ic("check",20),step?"Finish task":"Done"),
         h("button",{class:"btn ghost",type:"button",onclick:()=>setStatus(doing.id,"todo")},ic("pause",20),"Not now"));
       const pref=Number(store.get("pact.pomo","25"));
       pomo=h("div",{class:"pomo",role:"group","aria-label":"Focus timer"},
@@ -2051,16 +2143,34 @@ function renderNow(){
   const alsoMin=also&&also.startedAt?Math.max(0,Math.round((Date.now()-also.startedAt)/60000)):0;
   const second=also?h("div",{class:"also"},
     h("div",{class:"also-txt"},h("span",{class:"label"},mine()?"Also in progress":who+" is also on"),h("b",null,also.text),
+      curSub(also)?h("span",{class:"meta"},"On the step: "+curSub(also).text):null,
       h("span",{class:"meta"},(also.startedAt?"Started "+hhmm(also.startedAt)+" · "+alsoMin+" min in":"In progress")+(also.mins?" · planned "+also.mins+" min":""))),
     mine()?h("div",{class:"row"},
       h("button",{class:"btn tbtn",type:"button","aria-label":"Done: "+also.text,onclick:()=>setStatus(also.id,"done")},ic("check",18),"Done"),
       h("button",{class:"btn tbtn",type:"button","aria-label":"Not now: "+also.text,onclick:()=>setStatus(also.id,"todo")},"Not now"),
       h("button",{class:"btn tbtn",type:"button","aria-label":"Move the focus timer to: "+also.text,onclick:()=>startFocus(also.id)},ic("timer",18),"Focus on this"))
-      :h("div",{class:"row"},heroNudge(also))):null;
-  put(box,close,h("div",{class:"now-top"},h("div",{class:"now-txt"},...txt),dial),btns.length?h("div",{class:"row"},...btns):null,pomo,second);
+      :h("div",{class:"row"},heroNudge(also)),
+    nowSubs(also,false)):null;
+  // Rebuilding the card would drop the keyboard from a step or the caret from the "add a step" box: put them back.
+  const act=document.activeElement,ds=act&&box.contains(act)&&act.dataset?act.dataset:null,
+    held=ds?(ds.key?'[data-key="'+ds.key+'"]':ds.nk?'[data-nk="'+ds.nk+'"]':""):"",caret=ds&&ds.key?act.selectionStart:-1;
+  put(box,close,h("div",{class:"now-top"},h("div",{class:"now-txt"},...txt),dial),btns.length?h("div",{class:"row"},...btns):null,pomo,doing?nowSubs(doing,true):null,second);
+  if(held){const el=box.querySelector(held)||(ds.nk==="stepdone"?box.querySelector('[data-nk="done"]'):null);
+    if(el){el.focus({preventScroll:true});if(caret>=0)try{el.setSelectionRange(caret,caret);}catch(e){}}}
 }
 function renderDays(){
-  const chips=[];
+  const chips=[],back=sel<today,from=back?sel:today;
+  // Days that are over: step back one at a time (or use the date box under the row), as far as plans are kept.
+  const stepTo=(k,nav)=>()=>{sel=k;$("addHint").textContent="";render();const b=$("days").querySelector('[data-nav="'+nav+'"]:not(:disabled)')||$("days").querySelector('[aria-pressed="true"]');if(b)b.focus({preventScroll:true});};
+  chips.push(h("button",{class:"dchip nav",type:"button","data-nav":"prev",disabled:dayDiff(from)<=-BACK?true:null,"aria-label":"The day before: "+dayName(shift(from,-1),true),
+    onclick:stepTo(shift(from,-1),"prev")},ic("left",20),h("small",null,"Earlier")));
+  if(back){
+    const d=keyDate(sel),ts=tasksOf(view,sel),dn=ts.filter(t=>t.status==="done").length;
+    chips.push(h("button",{class:"dchip",type:"button","aria-pressed":"true","aria-label":dayName(sel,true)+", "+(ts.length?dn+" of "+ts.length+" done":"nothing planned")},
+      h("span",null,d.toLocaleDateString(undefined,{weekday:"short"})),h("b",null,d.getDate()),h("small",null,ts.length?dn+"/"+ts.length+" done":"–")));
+    chips.push(h("button",{class:"dchip nav",type:"button","data-nav":"next","aria-label":"The day after: "+dayName(shift(sel,1),true),
+      onclick:stepTo(shift(sel,1),"next")},ic("right",20),h("small",null,"Later")));
+  }
   for(let i=0;i<=HORIZON;i++){
     const k=shift(today,i),d=keyDate(k),ts=tasksOf(view,k),open=ts.filter(t=>t.status!=="done").length;
     chips.push(h("button",{class:"dchip",type:"button","data-day":k,"aria-pressed":k===sel?"true":"false",
@@ -2077,7 +2187,10 @@ function renderDays(){
   }
   $("days").replaceChildren(...chips);
   if(document.activeElement!==$("goDate"))$("goDate").value=sel;
-  if(addDateFor!==sel){addDateFor=sel;$("addDate").value=sel;}   // follow the day on screen, but keep a date the user picked
+  if(!back&&addDateFor!==sel){addDateFor=sel;$("addDate").value=sel;}   // follow the day on screen, but keep a date the user picked
+  // A day that is over can be looked at, not planned: the box for adding gives way to a line that says so.
+  $("addWrap").hidden=!ready||back;$("pastNote").hidden=!ready||!back;
+  $("pastNote").textContent=mine()?"This day is over. Press “Bring to today” on a task to put it back into today's plan, finished or not.":"This day is over.";
   $("dayTitle").textContent=(mine()?"":realName(view)+" · ")+dayName(sel,true);
   $("addRep").hidden=$("addMeetLbl").hidden=!mine();if(!mine())$("addWhere").hidden=true;else $("addWhere").hidden=!$("addMeet").checked;   // a suggestion is a plain task
   $("addInput").placeholder=!mine()?"Suggest a task for "+realName(view):sel===today?"What will you do today?":"What will you do on "+dayName(sel,dayDiff(sel)>6)+"?";
@@ -2129,7 +2242,7 @@ function planDragStart(ev,li,t){
 }
 function renderList(){
   if(planDrag)return;   // not while a card is being dragged; the drop redraws
-  const tasks=tasksOf(view,sel),isToday=sel===today,own=mine();
+  const tasks=tasksOf(view,sel),isToday=sel===today,own=mine(),past=sel<today;
   const sorted=shown(tasks);
   const groupSize={};sorted.forEach(t=>{groupSize[t.status]=(groupSize[t.status]||0)+1;});
   const items=sorted.map(t=>{
@@ -2158,11 +2271,15 @@ function renderList(){
       const ak="s:"+sk,inp=h("input",{type:"text",id:"sub-"+t.id,"data-key":ak,maxlength:"300",placeholder:subs.length?"Add another":"Milk, eggs, bread",oninput:e=>{drafts[ak]=e.target.value;}});
       inp.value=drafts[ak]||"";
       subBox=h("div",{class:"subs"},
-        subs.length?h("ul",{"aria-label":"Checklist for "+t.text},...subs.map(x=>h("li",{class:x.done?"done":""},
+        subs.length?h("ul",{"aria-label":"Checklist for "+t.text},...subs.map(x=>{const onIt=isToday&&t.status==="doing"&&curSub(t)===x;return h("li",{class:(x.done?"done":"")+(onIt?" cur":"")},
           own?h("button",{class:"subcheck",type:"button",role:"checkbox","aria-checked":x.done?"true":"false","aria-label":x.text,"data-sub":x.id,
             onclick:()=>{toggleSub(sel,t.id,x.id);refocus("sub",x.id);}},ic("check",16)):h("span",{class:"subcheck","aria-hidden":"true"},ic("check",16)),
           h("span",{class:"stext"},x.text,own?null:h("span",{class:"sr"},x.done?" (ticked)":" (not ticked)")),
-          own?h("button",{class:"act icon danger",type:"button","aria-label":"Remove from the list: "+x.text,onclick:()=>removeSub(sel,t.id,x.id)},ic("x",14)):null))):null,
+          onIt&&!own?h("span",{class:"pill doing"},"On this now"):null,
+          own&&isToday&&!done&&!x.done&&t.kind!=="meeting"?h("button",{class:"act stepf"+(onIt?" on":""),type:"button","data-sfoc":x.id,"aria-pressed":onIt?"true":"false",
+            "aria-label":(onIt?"Stop focusing on this step: ":"Focus on this step: ")+x.text,
+            onclick:()=>{focusSub(t.id,x.id);refocus("sfoc",x.id);if(!onIt)$("now").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}},ic("target",15),onIt?"On it":"Focus"):null,
+          own?h("button",{class:"act icon danger",type:"button","aria-label":"Remove from the list: "+x.text,onclick:()=>removeSub(sel,t.id,x.id)},ic("x",14)):null);})):null,
         own?h("form",{class:"cform",autocomplete:"off",onsubmit:e=>{e.preventDefault();const v=drafts[ak]||inp.value;drafts[ak]="";addSubs(sel,t.id,v);}},
           h("label",{class:"sr",for:"sub-"+t.id},"Add to the checklist for "+t.text),inp,
           h("button",{class:"btn small primary",type:"submit"},"Add")):null,
@@ -2198,13 +2315,14 @@ function renderList(){
     }
     const more=own&&openMore.has(t.id);
     // Reordering: drag the handle onto another task, or use the arrow keys on it, or Move up / Move down under More.
-    const movable=own&&groupSize[t.status]>1;
+    const movable=own&&!past&&groupSize[t.status]>1;
     const grip=own?h("span",{class:"grab handle",role:"button",tabindex:"0","data-grip":t.id,title:"Drag to move",
       "aria-label":"Move: "+t.text+". Drag it onto another task or onto a day, or press the up or down arrow key.",
       onkeydown:e=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();moveBy(sel,t.id,e.key==="ArrowUp"?-1:1);refocus("grip",t.id);}},ic("grip",20)):null;
     const mLink=t.kind==="meeting"&&!done?linkOf(t.where):"";
     const acts=h("div",{class:"acts"},
       mLink&&h("a",{class:"act join",href:mLink,target:"_blank",rel:"noopener noreferrer","aria-label":"Open the meeting link ("+hostOf(mLink)+") for: "+t.text,title:hostOf(mLink)},ic("link",16),"Join"),
+      own&&past&&h("button",{class:"act",type:"button","data-bring":t.id,"aria-label":"Bring to today: "+t.text,onclick:()=>bringToday(sel,t.id)},ic("arrow",16),"Bring to today"),
       own&&isToday&&t.status==="todo"&&t.kind!=="followup"&&t.kind!=="meeting"&&h("button",{class:"act",type:"button",onclick:()=>setStatus(t.id,"doing")},ic("play",16),"Start"),
       // A follow-up is settled one of two ways: the answer came, or it needs chasing again.
       own&&!done&&t.kind==="followup"&&h("button",{class:"act",type:"button","aria-label":"Got a reply: "+t.text,onclick:()=>{const dd=myDay(sel),x=dd.tasks.find(y=>y.id===t.id);if(!x)return;
@@ -2219,7 +2337,7 @@ function renderList(){
         onclick:()=>joinTask(t)},ic("users",16),"Join"),
       !own&&isToday&&!done&&h("button",{class:"act",type:"button",disabled:nudgedTasks.has(t.id)?true:null,"aria-label":"Nudge "+realName(view)+" about: "+t.text,
         onclick:()=>nudgeTask(t)},ic("bell",16),nudgedTasks.has(t.id)?"Nudged":"Nudge"),
-      own&&h("button",{class:"act",type:"button","data-edit":t.id,"aria-label":"Edit: "+t.text,onclick:()=>startEdit(t)},ic("edit",16),h("span",{class:"lbl"},"Edit")),
+      own&&!past&&h("button",{class:"act",type:"button","data-edit":t.id,"aria-label":"Edit: "+t.text,onclick:()=>startEdit(t)},ic("edit",16),h("span",{class:"lbl"},"Edit")),
       h("button",{class:"act",type:"button","aria-expanded":open?"true":"false","aria-label":(cs.length?cs.length+(cs.length===1?" comment":" comments")+" on: ":"Comment on: ")+t.text,
         onclick:()=>{if(open)openThreads.delete(key);else openThreads.add(key);renderList();if(!open){const i=$("list").querySelector('[data-key="c:'+key+'"]');if(i)i.focus();}}},
         ic("chat",16),cs.length?h("span",{class:"cnt"},String(cs.length)):null,h("span",{class:"lbl"},cs.length?(cs.length===1?" comment":" comments"):"Comment")),
@@ -2237,12 +2355,13 @@ function renderList(){
         onclick:()=>{openSubs.add(sk);openMore.delete(t.id);renderList();const i=$("sub-"+t.id);if(i)i.focus();}},ic("list",16),subs.length?"Checklist":"Add a checklist"),
       own&&!done&&dayDiff(sel)>=0&&joinOrder().length>1&&h("button",{class:"act",type:"button","data-share":t.id,"aria-expanded":shareFor===t.id?"true":"false",
         onclick:()=>{shareFor=shareFor===t.id?"":t.id;renderList();refocus("share",t.id);}},ic("users",16),"Do it together"),
-      own&&ruleOf(t)&&h("button",{class:"act",type:"button","aria-label":"Stop repeating: "+t.text,onclick:()=>{openMore.delete(t.id);stopRepeat(t.rid,sel);}},ic("repeat",16),"Stop repeating"),
+      own&&!past&&ruleOf(t)&&h("button",{class:"act",type:"button","aria-label":"Stop repeating: "+t.text,onclick:()=>{openMore.delete(t.id);stopRepeat(t.rid,sel);}},ic("repeat",16),"Stop repeating"),
       movable&&h("button",{class:"act",type:"button","data-up":t.id,onclick:()=>{moveBy(sel,t.id,-1);refocus("up",t.id);}},"Move up"),
       movable&&h("button",{class:"act",type:"button","data-down":t.id,onclick:()=>{moveBy(sel,t.id,1);refocus("down",t.id);}},"Move down"),
-      !done&&h("a",{class:"act",href:calLink(t.text,sel,t.time,t.mins),target:"_blank",rel:"noopener"},ic("calendar",16),"Add to calendar"),
-      !done&&sel!==shift(today,AHEAD)&&h("button",{class:"act",type:"button",onclick:()=>moveTasks(sel,shift(sel,1),[t.id])},ic("arrow",16),isToday?"Move to tomorrow":"Push a day later"),
-      !isToday&&h("button",{class:"act",type:"button",onclick:()=>moveTasks(sel,today,[t.id])},"Do it today"),
+      !done&&!past&&h("a",{class:"act",href:calLink(t.text,sel,t.time,t.mins,false,t.kind==="meeting"?t.where:""),target:"_blank",rel:"noopener"},ic("calendar",16),"Add to calendar"),
+      !done&&!past&&sel!==shift(today,AHEAD)&&h("button",{class:"act",type:"button",onclick:()=>moveTasks(sel,shift(sel,1),[t.id])},ic("arrow",16),isToday?"Move to tomorrow":"Push a day later"),
+      !isToday&&!past&&h("button",{class:"act",type:"button",onclick:()=>moveTasks(sel,today,[t.id])},"Do it today"),
+      past&&done&&h("button",{class:"act",type:"button","aria-label":"Do it again today, as a new task: "+t.text,onclick:()=>{openMore.delete(t.id);againToday(sel,t.id);}},ic("repeat",16),"Do it again today"),
       h("button",{class:"act danger",type:"button","aria-label":"Remove: "+t.text,onclick:()=>removeTask(sel,t.id)},ic("trash",16),"Remove")):null;
     let thread=null;
     if(open){
@@ -2275,7 +2394,7 @@ function renderList(){
   // Rebuilding the list would drop the caret from an edit or comment box, so put it back afterwards.
   // The same goes for a button the keyboard is on (the move handle, More, Edit), found again by its data attribute.
   const list=$("list"),act=document.activeElement,inList=act&&list.contains(act)&&act.dataset,fkey=inList?act.dataset.key:"",caret=fkey?act.selectionStart:0;
-  const held=inList&&!fkey?["grip","up","down","more","edit","share","sub","subt","fu"].find(k=>act.dataset[k]):"",heldSel=held?'[data-'+held+'="'+act.dataset[held]+'"]':"";
+  const held=inList&&!fkey?["grip","up","down","more","edit","share","sub","subt","fu","sfoc","bring"].find(k=>act.dataset[k]):"",heldSel=held?'[data-'+held+'="'+act.dataset[held]+'"]':"";
   list.replaceChildren(...items);
   if(fkey){const el=list.querySelector('[data-key="'+fkey+'"]');if(el){el.focus();try{el.setSelectionRange(caret,caret);}catch(e){}}}
   else if(heldSel){const el=list.querySelector(heldSel);if(el)el.focus();}
@@ -2651,7 +2770,7 @@ function renderCalendar(){
   $("calPrev").setAttribute("aria-label",day?"Previous day":"Previous week");$("calNext").setAttribute("aria-label",day?"Next day":"Next week");
   $("calNow").textContent=day?"Today":"This week";
   $("calGrid").className=day?"day-grid":"cal-grid";
-  $("calToPlan").hidden=!day||calDay<0;
+  $("calToPlan").hidden=!day;$("calToPlan").textContent=calDay<0?"Open this day in the plan":"Plan this day";
   if(document.activeElement!==$("calDate"))$("calDate").value=day?shift(today,calDay):shift(today,-weekdayIdx+calOff*7);
   if(day)renderCalDay();else renderCalWeek();
 }
@@ -2732,7 +2851,7 @@ function renderCalDay(){
     calAdd=Math.floor(m/60);calEdit=null;drafts["ca:text"]="";drafts["ca:time"]=hmOf(m);drafts["ca:len"]="0";delete drafts["ca:meet"];renderCalendar();
     const i=$("calAddText");if(i)i.focus();
   };
-  const toPlan=e=>{view=e.uid;sel=calDay>=0&&calDay<=AHEAD?k:today;mode="plan";render();};
+  const toPlan=e=>{view=e.uid;sel=k;mode="plan";render();};
   const lane=h("div",{class:"tg-lane",style:stripW?"left:"+(54+stripW)+"px":null});
   let anyRow=null;
   // Dragging an entry to a new start time. grabY = how far below the entry's top edge it was grabbed.
@@ -2927,7 +3046,7 @@ function renderCalWeek(){
         const range=e.t.time?e.t.time+(e.t.mins?"–"+hmOf(Number(e.t.time.slice(0,2))*60+Number(e.t.time.slice(3))+e.t.mins):""):"";
         const b=h(own?"div":"button",{class:"cal-ev"+(done?" done":"")+(missed?" missed":"")+(e.t.kind==="meeting"?" meeting":"")+(calSel.has(ekey(e,k))?" sel":"")+(own?" mine":""),type:own?null:"button",role:own?"button":null,tabindex:own?"0":null,"data-ek":ekey(e,k),"aria-pressed":calSelect?(calSel.has(ekey(e,k))?"true":"false"):null,style:"background:"+colorOf(e.uid),
           "aria-label":realName(e.uid)+": "+e.t.text+(range?" at "+range:"")+(done?", done":doing?", in progress":missed?", missed":"")+(own?". Press to open it in your plan. Drag it to another day to move it.":""),
-          onclick:ev=>{if(justDragged||calPick(ev,e,k))return;view=e.uid;sel=k>=today&&k<=last?k:today;mode="plan";render();}},
+          onclick:ev=>{if(justDragged||calPick(ev,e,k))return;view=e.uid;sel=k>=first&&k<=last?k:today;mode="plan";render();}},
           h("span",{class:"who","aria-hidden":"true"},initials(e.uid)),
           h("span",{class:"ev"},
             (range||done||doing||missed)&&h("small",null,[range,done?"Done":doing?"In progress":missed?"Missed":""].filter(Boolean).join(" · ")),
@@ -3052,7 +3171,7 @@ function renderChrome(){
   $("planView").hidden=mode!=="plan";$("calendar").hidden=!cal;$("games").hidden=!gm;
   $("tabPlan").setAttribute("aria-pressed",mode==="plan"?"true":"false");$("tabCal").setAttribute("aria-pressed",cal?"true":"false");$("tabGames").setAttribute("aria-pressed",gm?"true":"false");
   const own=mine();
-  $("addWrap").hidden=!ready;$("addBtnTxt").textContent=own?"Add":"Suggest";
+  $("addWrap").hidden=!ready||sel<today;$("addBtnTxt").textContent=own?"Add":"Suggest";
   $("settings").hidden=!(ready&&own);
   $("meAvatar").replaceChildren(avatar(me.uid,36));
   $("meBtn").replaceChildren(avatar(me.uid,34));$("meBtn").hidden=!ready;
@@ -3654,7 +3773,7 @@ function wire(){
   $("calNext").addEventListener("click",calStep(1));
   $("calNow").addEventListener("click",calStep(0));
   $("calToPlan").addEventListener("click",()=>openDay(shift(today,calDay),"plan"));
-  for(const id of ["calDate","goDate","addDate"]){$(id).min=shift(today,id==="calDate"?-BACK:0);$(id).max=shift(today,AHEAD);}
+  for(const id of ["calDate","goDate","addDate"]){$(id).min=shift(today,id==="addDate"?0:-BACK);$(id).max=shift(today,AHEAD);}
   $("calDate").addEventListener("change",e=>{
     const k=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(k))return;
     const n=Math.min(AHEAD,Math.max(-BACK,dayDiff(k)));calAdd=null;
@@ -3663,7 +3782,7 @@ function wire(){
   });
   $("goDate").addEventListener("change",e=>{
     const k=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(k))return;
-    const n=dayDiff(k);if(n<0||n>AHEAD){toast("Pick a date from today up to "+AHEAD+" days ahead.");e.target.value=sel;return;}
+    const n=dayDiff(k);if(n<-BACK||n>AHEAD){toast("Pick a date from "+BACK+" days back to "+AHEAD+" days ahead.");e.target.value=sel;return;}
     sel=k;$("addHint").textContent="";render();
   });
   $("dayToCal").addEventListener("click",()=>openDay(sel,"calendar"));
@@ -3769,7 +3888,7 @@ function wire(){
       if(d&&settled()&&(d.focus||d.tasks.some(t=>t.status==="doing"))){d.tasks.forEach(t=>endStale(t,today));d.focus=null;saveDay(today);return;}
       const act=document.activeElement,typing=act&&/^(INPUT|TEXTAREA)$/.test(act.tagName)&&!/^(checkbox|radio|button|submit)$/.test(act.type)&&!!act.value;
       const held=["addInput","nudgeMsg","chatInput","stuckMsg","remText","gameUrl","createCircle","pasteLink"].some(id=>$(id)&&$(id).value)
-        ||!!edit||calAdd!=null||!!calEdit||Object.keys(drafts).some(k=>/^(c|s):/.test(k)&&drafts[k]);
+        ||!!edit||calAdd!=null||!!calEdit||Object.keys(drafts).some(k=>/^(c|s|ns):/.test(k)&&drafts[k]);
       if(!typing&&!held&&!Object.keys(q).some(busy)&&navigator.onLine!==false){location.reload();return;}
     }
     if(!ready||!me)return;

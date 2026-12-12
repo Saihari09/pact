@@ -130,6 +130,19 @@ exactly what you see, look for the closest match.
   everything does not finish the task by itself. The list moves
   with the task to another day, and comes along unticked when a buddy joins
   the task.
+- **Steps in the top card.** While a task is in progress its checklist is
+  also inside the card at the top: fold it open or shut, tick steps, add
+  steps. "Focus" on a step makes it the step you are on: the card shows the
+  step in large type with the task named under it, the focus timer counts
+  for it, and buddies see it too. "Step done" ticks it and moves to the next
+  open step. Focus on a step of a task that hasn't started starts the task.
+- **Earlier days.** "Earlier" at the start of the row of days (or the date
+  box) goes back up to 30 days in the plan. A past day can be looked at, not
+  planned. "Bring to today" moves a task into today's plan and opens it
+  again, even one that was ticked off; a time of day that has already
+  passed is dropped. "Do it again today" under More makes a fresh copy and
+  leaves the finished one in place. In the calendar, pressing a task on a
+  past day opens that day in the plan.
 - **Doing a task together.** Two ways in: on your own task, More → "Do it
   together" invites a buddy, who joins by accepting; on a buddy's plan, Join
   on one of their tasks adds it to your plan for the same day and time.
@@ -231,7 +244,7 @@ exactly what you see, look for the closest match.
   and Move up / Move down under More, do the same. Timed tasks always keep
   their time order among themselves; untimed tasks can go anywhere.
 - **Dates.** Dates are links. Tap a day in the progress grid or a heading in
-  the Week view to open it. "Show another day" and the add form's date box reach up to 60 days ahead.
+  the Week view to open it. "Show another day" reaches 30 days back and 60 days ahead; the add form's date box reaches up to 60 days ahead.
 - **Task length and focus timer.** Pick a length when adding or editing a
   task. A task in progress has a focus timer: 15, 25 or 50 minutes (with a
   3, 5 or 10 minute break), or the task's own length. Buddies see that you
