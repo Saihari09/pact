@@ -262,6 +262,7 @@ input[type=text]:focus,input[type=number]:focus,input[type=time]:focus,input[typ
 .act.stepf.on{background:var(--ink-btn);color:var(--on-ink-btn)}
 .dchip.nav{min-width:56px;color:var(--muted);border-style:dashed}
 .dchip.nav:disabled{opacity:.4;cursor:default}
+.gcal-note{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg2);color:var(--ink);border:2px solid var(--line);border-radius:var(--r-sm);padding:8px 12px;font-size:15px}
 .also{border-top:2px solid rgba(41,22,0,.18);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .also-txt{display:flex;flex-direction:column;gap:5px;min-width:0}
 .also b{font:700 21px/1.15 var(--display);overflow-wrap:anywhere}
@@ -773,6 +774,7 @@ dialog.guide::backdrop{background:rgba(15,23,42,.55)}
       <nav class="people" id="people" aria-label="People in this circle"></nav>
 
       <p class="notice" id="notice" hidden></p>
+      <p class="gcal-note" id="gcalNote" hidden><span>Changes are waiting to go to Google Calendar.</span><button class="btn small" id="gcalNoteBtn" type="button">Reconnect</button></p>
       <section class="banner" id="banner" hidden aria-live="assertive"></section>
 
       <div class="tabs" id="mainTabs" role="group" aria-label="Choose a view">
@@ -917,7 +919,11 @@ dialog.guide::backdrop{background:rgba(15,23,42,.55)}
               <button class="btn small" id="selfTest" type="button">Test it now</button>
               <label for="calPref">Calendar links open in</label>
               <select id="calPref"><option value="google">Google Calendar</option><option value="outlook">Outlook</option></select>
+              <span id="gcalLabel">Google Calendar sync</span>
+              <button class="btn small" id="gcalBtn" type="button" aria-describedby="gcalHint">Connect</button>
             </div>
+            <p class="hint" id="gcalHint" aria-live="polite"></p>
+            <div class="row" id="gcalOffRow" hidden><button class="btn small" id="gcalOff" type="button">Turn off calendar sync</button></div>
             <p class="muted" id="notifHint" hidden></p>
             <h3>My reminders</h3>
             <ul class="rems" id="remList"></ul>
@@ -932,7 +938,7 @@ dialog.guide::backdrop{background:rgba(15,23,42,.55)}
             </form>
             <p class="hint" id="remHint"></p>
             <div class="row"><button class="btn small" id="installBtn" type="button" hidden>Install Pact as an app</button></div>
-            <p class="muted">Sounds and notifications work while Pact is open, even in a background tab or behind other windows. They can't reach you once it's closed; for those times, use a task's "Add to calendar" link.</p>
+            <p class="muted">Sounds and notifications work while Pact is open, even in a background tab or behind other windows. They can't reach you once it's closed; for those times, turn on Google Calendar sync above or use a task's "Add to calendar" link.</p>
             <div class="row">
               <button class="btn small" id="copyDay" type="button">Copy this day as text</button>
               <button class="btn small" id="copyWeek" type="button">Copy the week ahead</button>
@@ -1079,6 +1085,7 @@ dialog.guide::backdrop{background:rgba(15,23,42,.55)}
           <li><b>Copy tasks.</b> Press Select, pick tasks (yours or a buddy's), press Copy, then paste them into any day from today on.</li>
           <li><b>Add from here.</b> Press + or an empty spot in the Day view to add an appointment.</li>
           <li><b>Looking back.</b> The calendar goes back 30 days. Press a task on a past day to open that day in the plan.</li>
+          <li><b>Google Calendar sync.</b> In Your profile, under Reminders, press Connect. Your tasks and meetings that have a time go into a calendar called “Pact” in Google Calendar, with their reminders, and follow your changes while Pact is open. It needs a Google sign-in, goes one way only, and Google's permission lasts about an hour, so Pact asks you to reconnect when changes are waiting.</li>
         </ul>
       </details>
       <details>
@@ -1112,7 +1119,7 @@ dialog.guide::backdrop{background:rgba(15,23,42,.55)}
         <ul>
           <li><b>Where they are.</b> Open “Your profile” to set them up: the heads-up before a timed task, the “Still on it?” check, sounds, and notifications on this device.</li>
           <li><b>My reminders.</b> Reminders for anything, once or repeating: “stretch” every day at 15:00.</li>
-          <li><b>Pact has to be open.</b> Sounds and notifications work while Pact is open in a tab, even in the background. For times when it's closed, use a task's “Add to calendar” link.</li>
+          <li><b>Pact has to be open.</b> Sounds and notifications work while Pact is open in a tab, even in the background. For times when it's closed, turn on Google Calendar sync or use a task's “Add to calendar” link.</li>
           <li><b>As an app.</b> On a computer, “Install Pact as an app” in your profile gives it its own window. On a phone, add it to the Home Screen from the browser's share or menu button.</li>
         </ul>
       </details>
@@ -1140,7 +1147,7 @@ setTimeout(function(){if(!window.__pactBooted){var m=document.getElementById("bo
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInAnonymously,signOut} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,reauthenticateWithPopup,signInAnonymously,signOut} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,query,where,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 
 const $=id=>document.getElementById(id);
@@ -1462,6 +1469,199 @@ function calLink(title,key,time,mins,daily,where){
   const z=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
   if(pref==="outlook")return "https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject="+enc(title)+"&startdt="+enc(s.toISOString())+"&enddt="+enc(e.toISOString())+loc;
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+enc(title)+"&dates="+z(s)+"/"+z(e)+(daily?"&recur="+enc("RRULE:FREQ=DAILY"):"")+loc;
+}
+
+/* ---------- Google Calendar sync (one way: Pact -> a calendar called "Pact" in my Google account) ----------
+   Pact asks Google for one narrow permission: calendars this app made. It makes a calendar called "Pact" and keeps
+   one event there for each of my tasks that has a time, in the circle that is open. Each event's id comes from the
+   task's id, so the same task is always the same event, on any device. Nothing is read from my other calendars.
+   Google's permission lasts about an hour and there is no server to renew it, so syncing pauses until I reconnect. */
+const GSCOPE="https://www.googleapis.com/auth/calendar.app.created",GAPI="https://www.googleapis.com/calendar/v3";
+let gst={},gFor="",gTimer=0,gBusy=false,gAgain=false,gErrMsg="",gTryFp="",gTryAt=0;
+const gDone={};
+function gs(){
+  const u=me?me.uid:"";
+  if(gFor!==u){gFor=u;gst={};if(u)try{const o=JSON.parse(store.get("pact.gcal."+u,"{}"));if(o&&typeof o==="object")gst=o;}catch(e){}}
+  return gst;
+}
+const gSave=()=>{if(me)store.set("pact.gcal."+me.uid,JSON.stringify(gst));};
+const gOn=()=>!!gs().on;
+const gLive=()=>{const s=gs();return !!(s.on&&s.tok&&s.exp>Date.now()+30000);};
+const isGoogle=()=>!!(me&&(me.providerData||[]).some(x=>x.providerId==="google.com"));
+const gHash=str=>{let a=5381,b=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);a=(a*33)^c;b=(b*33)^c;}return (a>>>0).toString(36)+(b>>>0).toString(36);};
+const gEventId=id=>"pact"+Array.from(String(id)).map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join("");
+// The events my plan asks for: one per timed task of mine, on the days Pact holds.
+function gWanted(){
+  const out={},tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){return "";}})();
+  const stamp=d=>tz?{dateTime:dayKey(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())+":00",timeZone:tz}:{dateTime:d.toISOString()};
+  const lead=store.get("pact.lead","10");
+  for(let i=-BACK;i<=AHEAD;i++){
+    const day=shift(today,i),d0=keyDate(day);
+    tasksOf(me.uid,day).forEach(t=>{
+      if(!t.time||!t.text)return;
+      const done=t.status==="done",meet=t.kind==="meeting";
+      const st=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),0,minsOf(t.time)),en=new Date(st.getTime()+(t.mins||(meet?MEET_LEN:30))*60000);
+      const lines=(t.subs||[]).map(x=>(x.done?"☑ ":"☐ ")+x.text);
+      if(lines.length)lines.push("");
+      lines.push("From Pact"+(group&&group.name?" · "+group.name:"")+". Change it in Pact: edits made here in Google Calendar are overwritten.");
+      // Pact's own reminders become Google's, so they also arrive when Pact is closed.
+      const mins=[];
+      if(!done){
+        if(lead!=="")mins.push(Math.min(120,Math.max(0,Math.round(Number(lead)||0))));
+        if(t.rem){const gap=minsOf(t.time)-minsOf(t.rem);if(gap>=0&&!mins.includes(gap))mins.push(gap);}
+      }
+      const ev={summary:(done?"✓ ":"")+t.text,description:lines.join("\n"),start:stamp(st),end:stamp(en),status:"confirmed",
+        reminders:mins.length?{useDefault:false,overrides:mins.sort((a,b)=>a-b).map(m=>({method:"popup",minutes:m}))}:{useDefault:done?false:true}};
+      if(meet&&t.where)ev.location=String(t.where).slice(0,300);
+      ev.extendedProperties={private:{pact:"1",g:gid,d:day,h:gHash(JSON.stringify(ev))}};
+      out[gEventId(t.id)]=ev;
+    });
+  }
+  return out;
+}
+const gPrint=want=>gHash(Object.keys(want).sort().map(id=>id+":"+want[id].extendedProperties.private.h).join("|"));
+async function gApi(method,path,body){
+  const s=gs();
+  let r;
+  try{r=await fetch(GAPI+path,{method:method,headers:Object.assign({Authorization:"Bearer "+s.tok},body?{"Content-Type":"application/json"}:{}),body:body?JSON.stringify(body):undefined});}
+  catch(e){return {ok:false,status:0,data:null};}
+  let data=null;if(r.status!==204)try{data=await r.json();}catch(e){}
+  if(r.status===401){s.tok="";s.exp=0;gSave();}
+  return {ok:r.ok,status:r.status,data:data};
+}
+// What went wrong, in words I can act on.
+function gWhy(r){
+  const err=(r.data&&r.data.error)||{},msg=String(err.message||""),reason=String(((err.errors||[])[0]||{}).reason||"");
+  if(r.status===0)return "Couldn't reach Google Calendar. Check your connection; Pact will try again.";
+  if(r.status===401)return "";   // the permission ran out: shown as "paused"
+  if(r.status===403&&(reason==="accessNotConfigured"||/has not been used in project|is disabled/i.test(msg)))return "The Google Calendar API isn't switched on for Pact's Google project yet. Whoever set Pact up needs to enable it (see the README), then press Sync now.";
+  if(r.status===403&&(reason==="insufficientPermissions"||/insufficient/i.test(msg)))return "Google didn't give Pact the calendar permission. Turn sync off, press Connect again, and tick the calendar box in Google's window.";
+  if(r.status===429||/rateLimit|quota/i.test(reason))return "Google asked Pact to slow down. It will try again in a few minutes.";
+  return "Google Calendar answered with an error ("+r.status+(msg?": "+msg.slice(0,140):"")+"). Pact will try again in a few minutes.";
+}
+// The "Pact" calendar: the one remembered on this device, else the one remembered on my account, else a new one.
+async function gCalendar(){
+  const s=gs();
+  if(!s.cal&&userDoc.gcal)s.cal=userDoc.gcal;
+  if(s.cal)return s.cal;
+  const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){return "";}})();
+  const r=await gApi("POST","/calendars",Object.assign({summary:"Pact",description:"Tasks and meetings from Pact that have a time. Pact keeps this calendar up to date; changes made here are overwritten."},tz?{timeZone:tz}:{}));
+  if(!r.ok||!r.data||!r.data.id)throw r;
+  s.cal=String(r.data.id);gSave();userDoc.gcal=s.cal;
+  setDoc(userRef(),{gcal:{id:s.cal}},{merge:true}).catch(()=>{});
+  return s.cal;
+}
+async function gPut(cal,id,ev,isNew){
+  const base="/calendars/"+encodeURIComponent(cal)+"/events";
+  if(isNew){
+    const r=await gApi("POST",base,Object.assign({id:id},ev));
+    if(r.ok)return r;
+    if(r.status!==409)return r;   // 409: the event exists already (deleted in Google, or outside the days listed), so overwrite it
+    return gApi("PUT",base+"/"+id,ev);
+  }
+  const r=await gApi("PUT",base+"/"+id,ev);
+  return r.status===404||r.status===410?gApi("POST",base,Object.assign({id:id},ev)):r;
+}
+// Bring the Pact calendar in line with my plan. Returns true when everything went through.
+async function gSync(){
+  if(gBusy){gAgain=true;return false;}
+  if(!me||!gid||!ready||!gLive())return false;
+  if(!userLoaded||userOff){gErrMsg="Couldn't reach your account to find your Pact calendar. Reload the page and try again.";renderGcal();return false;}
+  gBusy=true;gErrMsg="";renderGcal();
+  const s=gs(),forGid=gid,want=gWanted(),fp=gPrint(want),from=shift(today,-BACK),to=shift(today,AHEAD);
+  gTryFp=forGid+fp;gTryAt=Date.now();
+  let ok=false;
+  try{
+    let cal="",have=null;
+    for(let round=0;round<2&&!have;round++){
+      cal=await gCalendar();
+      const lo=keyDate(from).toISOString(),hi=keyDate(shift(to,1)).toISOString(),enc=encodeURIComponent;
+      let page="",got={},gone=false;
+      do{
+        const r=await gApi("GET","/calendars/"+enc(cal)+"/events?singleEvents=true&maxResults=2500&privateExtendedProperty="+enc("g="+forGid)+"&timeMin="+enc(lo)+"&timeMax="+enc(hi)+"&fields="+enc("nextPageToken,items(id,status,extendedProperties/private)")+(page?"&pageToken="+enc(page):""));
+        if(r.status===404||r.status===410){gone=true;break;}   // the calendar was deleted in Google: make a new one
+        if(!r.ok)throw r;
+        ((r.data&&r.data.items)||[]).forEach(ev=>{if(ev&&ev.id&&ev.status!=="cancelled")got[ev.id]=(ev.extendedProperties&&ev.extendedProperties.private)||{};});
+        page=(r.data&&r.data.nextPageToken)||"";
+      }while(page);
+      if(gone){s.cal="";userDoc.gcal="";gSave();}else have=got;
+    }
+    if(!have)throw {status:404,data:null};
+    const jobs=[];
+    Object.keys(want).forEach(id=>{
+      if(!have[id])jobs.push(()=>gPut(cal,id,want[id],true));
+      else if(have[id].h!==want[id].extendedProperties.private.h)jobs.push(()=>gPut(cal,id,want[id],false));
+    });
+    Object.keys(have).forEach(id=>{
+      const pv=have[id];
+      if(!want[id]&&pv.pact==="1"&&pv.d>=from&&pv.d<=to)jobs.push(async()=>{const r=await gApi("DELETE","/calendars/"+encodeURIComponent(cal)+"/events/"+id);return r.ok||r.status===404||r.status===410?{ok:true,status:204,data:null}:r;});
+    });
+    let next=0,bad=null;
+    await Promise.all(Array.from({length:Math.min(3,jobs.length)},async()=>{
+      while(next<jobs.length&&!bad){const r=await jobs[next++]();if(!r.ok)bad=r;}
+    }));
+    if(bad)throw bad;
+    s.fp=s.fp||{};s.fp[forGid]=fp;s.at=Date.now();gSave();gDone[forGid]=true;ok=true;
+  }catch(r){
+    gErrMsg=r&&typeof r.status==="number"?gWhy(r):"Calendar sync hit a problem. Pact will try again in a few minutes.";
+  }
+  gBusy=false;renderGcal();
+  if(gAgain){gAgain=false;gPoke();}
+  return ok;
+}
+// Called after every repaint: a moment later, sync if my timed tasks differ from what was last sent.
+function gPoke(){
+  if(!gOn()||gTimer)return;
+  gTimer=setTimeout(()=>{
+    gTimer=0;
+    if(!me||!gid||!ready)return;
+    if(!gLive()){renderGcal();return;}
+    if(navigator.onLine===false)return;
+    const fp=gPrint(gWanted());
+    if(gDone[gid]&&(gs().fp||{})[gid]===fp)return;                    // nothing new (the first sync after opening always runs)
+    if(gTryFp===gid+fp&&Date.now()-gTryAt<300000)return;              // this exact state failed a moment ago: wait
+    gSync();
+  },2500);
+}
+const gPending=()=>{const s=gs();return !!(s.on&&me&&gid&&ready&&(s.fp||{})[gid]!==gPrint(gWanted()));};
+async function gConnect(){
+  if(gBusy)return;
+  if(!isGoogle()){toast("Google Calendar sync needs a Google sign-in.",5000);return;}
+  const prov=new GoogleAuthProvider();prov.addScope(GSCOPE);
+  const mail=me.email||((me.providerData||[]).find(x=>x.providerId==="google.com")||{}).email;
+  if(mail)prov.setCustomParameters({login_hint:mail});
+  let tok="";
+  try{const res=await reauthenticateWithPopup(me,prov),cred=GoogleAuthProvider.credentialFromResult(res);tok=(cred&&cred.accessToken)||"";}
+  catch(e){
+    const c=String((e&&e.code)||"");
+    toast(c==="auth/popup-blocked"?"Your browser blocked Google's window. Allow pop-ups for Pact and try again."
+      :c==="auth/user-mismatch"?"That's a different Google account. Pick the one you use for Pact."
+      :c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"?"Google's window was closed before it finished."
+      :"Couldn't connect to Google"+(c?" ("+c+")":"")+". Try again.",7000);
+    return;
+  }
+  if(!tok){toast("Google didn't hand over a permission. Try again.",6000);return;}
+  const s=gs(),first=!s.on;
+  s.on=true;s.tok=tok;s.exp=Date.now()+55*60000;gSave();gErrMsg="";renderGcal();
+  const ok=await gSync();
+  toast(ok?(first?"Connected. Your timed tasks are now in the “Pact” calendar in Google Calendar.":"Reconnected. Google Calendar is up to date."):(gErrMsg||"Connected, but the first sync didn't finish. Pact will try again."),8000);
+}
+function gTurnOff(){
+  const s=gs();s.on=false;s.tok="";s.exp=0;gSave();gErrMsg="";renderGcal();if(ready)renderList();
+  toast("Calendar sync is off. The “Pact” calendar stays in Google Calendar; delete it there if you don't want it.",8000);
+}
+function renderGcal(){
+  if(!me)return;
+  const s=gs(),on=!!s.on,live=gLive(),goog=isGoogle(),btn=$("gcalBtn");
+  btn.hidden=!goog&&!on;
+  btn.textContent=!on?"Connect":live?"Sync now":"Reconnect";btn.disabled=gBusy;
+  $("gcalOffRow").hidden=!on;
+  $("gcalHint").textContent=!on?(goog?"Puts your tasks and meetings that have a time into a calendar called “Pact” in your Google Calendar, with their reminders, and keeps them up to date while Pact is open. One way only: changes made in Google Calendar don't come back.":"Google Calendar sync needs a Google sign-in. You're signed in with just a name.")
+    :gBusy?"Syncing with Google Calendar…"
+    :!live?"Paused. Google's permission lasts about an hour. Press Reconnect to carry on."
+    :gErrMsg?gErrMsg
+    :"On for the circle you have open."+(s.at?" Last synced "+new Date(s.at).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})+".":"");
+  $("gcalNote").hidden=!(on&&!live&&!gBusy&&gPending());
 }
 
 /* ---------- my writes ---------- */
@@ -2358,7 +2558,7 @@ function renderList(){
       own&&!past&&ruleOf(t)&&h("button",{class:"act",type:"button","aria-label":"Stop repeating: "+t.text,onclick:()=>{openMore.delete(t.id);stopRepeat(t.rid,sel);}},ic("repeat",16),"Stop repeating"),
       movable&&h("button",{class:"act",type:"button","data-up":t.id,onclick:()=>{moveBy(sel,t.id,-1);refocus("up",t.id);}},"Move up"),
       movable&&h("button",{class:"act",type:"button","data-down":t.id,onclick:()=>{moveBy(sel,t.id,1);refocus("down",t.id);}},"Move down"),
-      !done&&!past&&h("a",{class:"act",href:calLink(t.text,sel,t.time,t.mins,false,t.kind==="meeting"?t.where:""),target:"_blank",rel:"noopener"},ic("calendar",16),"Add to calendar"),
+      !done&&!past&&!(own&&t.time&&gOn()&&store.get("pact.cal","google")==="google")&&h("a",{class:"act",href:calLink(t.text,sel,t.time,t.mins,false,t.kind==="meeting"?t.where:""),target:"_blank",rel:"noopener"},ic("calendar",16),"Add to calendar"),
       !done&&!past&&sel!==shift(today,AHEAD)&&h("button",{class:"act",type:"button",onclick:()=>moveTasks(sel,shift(sel,1),[t.id])},ic("arrow",16),isToday?"Move to tomorrow":"Push a day later"),
       !isToday&&!past&&h("button",{class:"act",type:"button",onclick:()=>moveTasks(sel,today,[t.id])},"Do it today"),
       past&&done&&h("button",{class:"act",type:"button","aria-label":"Do it again today, as a new task: "+t.text,onclick:()=>{openMore.delete(t.id);againToday(sel,t.id);}},ic("repeat",16),"Do it again today"),
@@ -3197,6 +3397,7 @@ function render(){
   renderChrome();renderPeople();renderBanner();renderProfile();renderNow();renderCarry();renderProps();renderDays();renderList();renderSent();renderChat();renderFeed();renderStats();renderInsights();renderRoster();
   if(mode==="calendar")renderCalendar();
   if(mode==="games")renderGames();
+  renderGcal();gPoke();
 }
 
 /* ---------- text copies ---------- */
@@ -3492,7 +3693,7 @@ function watchUser(){
   let first=true;
   userUnsub=onSnapshot(userRef(),snap=>{
     const x=snap.data()||{};userOff=false;
-    userDoc={circles:cleanCircles(x.circles),reminders:cleanRems(x.reminders),repeats:cleanReps(x.repeats)};
+    userDoc={circles:cleanCircles(x.circles),reminders:cleanRems(x.reminders),repeats:cleanReps(x.repeats),gcal:String((x.gcal&&x.gcal.id)||"").slice(0,300)};
     store.set(repKey(),JSON.stringify(userDoc.repeats));userLoaded=true;
     // Reminders made on this device before accounts could hold them (the old, unfiled copy) move to the account once.
     if(first){let old=[];try{old=cleanRems(JSON.parse(store.get("pact.rem","[]")));}catch(e){}
@@ -3679,7 +3880,7 @@ function start(){
 function wire(){
   $("googleBtn").addEventListener("click",()=>signIn(()=>signInWithPopup(auth,new GoogleAuthProvider())));
   $("anonBtn").addEventListener("click",()=>signIn(()=>signInAnonymously(auth)));
-  document.querySelectorAll("[data-signout]").forEach(b=>b.addEventListener("click",()=>{stopAll();signOut(auth);}));
+  document.querySelectorAll("[data-signout]").forEach(b=>b.addEventListener("click",()=>{const s=gs();if(s.tok){s.tok="";s.exp=0;gSave();}stopAll();signOut(auth);}));
   $("createForm").addEventListener("submit",async e=>{
     e.preventDefault();
     const name=cleanName($("createName").value),circle=String($("createCircle").value).trim().slice(0,40);
@@ -3844,6 +4045,12 @@ function wire(){
   });
   $("calPref").value=store.get("pact.cal","google");
   $("calPref").addEventListener("change",e=>{store.set("pact.cal",e.target.value);render();});
+  $("gcalBtn").addEventListener("click",async()=>{
+    if(!gOn()||!gLive()){gConnect();return;}
+    const ok=await gSync();toast(ok?"Google Calendar is up to date.":(gErrMsg||"A sync is already running."),6000);
+  });
+  $("gcalNoteBtn").addEventListener("click",()=>gConnect());
+  $("gcalOff").addEventListener("click",gTurnOff);
   // The sound choice is remembered. A browser only lets a page make sound after you have clicked or typed
   // on it, so a remembered "on" starts silent and wakes up with the first tap or key press.
   const sb=$("soundBtn"),showSound=()=>{sb.textContent=audio?"Turn off":"Turn on";sb.setAttribute("aria-pressed",audio?"true":"false");};

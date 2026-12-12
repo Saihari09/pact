@@ -46,6 +46,15 @@ exactly what you see, look for the closest match.
 7. **Start a circle.** Open your site, sign in, create a circle, press
    **Copy invite link**, and send the link to your buddies.
 
+8. **Optional: Google Calendar sync.** Open
+   <https://console.cloud.google.com/apis/library/calendar-json.googleapis.com>,
+   pick the project with the same name as your Firebase project (Firebase
+   made it), and press **Enable**. Nothing else is needed. Two things to
+   expect: Google shows each person a "Google hasn't verified this app"
+   notice the first time they connect (Advanced → Go to the site), unless you
+   put the app through Google's review; and if the project's OAuth consent
+   screen is in "Testing", only the test users listed there can connect.
+
 ## How it works
 
 - **Circles.** A circle is a group of buddies. Each person has their own plan
@@ -143,6 +152,22 @@ exactly what you see, look for the closest match.
   passed is dropped. "Do it again today" under More makes a fresh copy and
   leaves the finished one in place. In the calendar, pressing a task on a
   past day opens that day in the plan.
+- **Google Calendar sync.** Your profile → Reminders → "Connect" (Google
+  sign-in only). Pact asks Google for one narrow permission, "calendars this
+  app made", makes a calendar called "Pact" in your Google Calendar, and
+  keeps one event there for each of your tasks and meetings that has a time,
+  in the circle you have open: title, time, length, a meeting's link or
+  place, the checklist, and Pact's reminders (the heads-up minutes and a
+  task's "remind me at"), so those also reach you when Pact is closed. A
+  finished task gets a tick in its title; a removed one is removed. It goes
+  one way: Pact never reads your other calendars, and an edit made in Google
+  Calendar is overwritten the next time the task changes. There is no
+  server, so it syncs while Pact is open, and Google's permission lasts
+  about an hour: when changes are waiting, Pact shows a "Reconnect" button.
+  "Turn off calendar sync" stops it and leaves the calendar in place; delete
+  the "Pact" calendar in Google Calendar to remove the events. The
+  calendar's id is kept in your private `users/{uid}` document so another
+  device finds the same calendar.
 - **Doing a task together.** Two ways in: on your own task, More → "Do it
   together" invites a buddy, who joins by accepting; on a buddy's plan, Join
   on one of their tasks adds it to your plan for the same day and time.
@@ -304,8 +329,9 @@ exactly what you see, look for the closest match.
 - Nudges, reminders, sounds and notifications work while the site is open (a
   background tab on a computer is fine). They do not arrive when the site is
   closed, and a phone stops a page shortly after you switch away from it or
-  lock the screen. For those times, use a task's "Add to calendar" link, which
-  hands the reminder to your calendar app. Real push notifications would need
+  lock the screen. For those times, turn on Google Calendar sync, or use a
+  task's "Add to calendar" link, which hands the reminder to your calendar
+  app. Real push notifications would need
   a server that sends them (a paid Firebase plan or a scheduled job) and extra
   code.
 - "Use just a name" accounts live in one browser. Clearing that browser's data
